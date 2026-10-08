@@ -300,6 +300,40 @@ namespace OpenVkNetApi
         }
 
         /// <summary>
+        /// Resolves a relative or protocol-relative URL to an absolute URL using the current instance's BaseUrl.
+        /// If the URL is already absolute or base URL is not configured, it returns the URL unchanged.
+        /// </summary>
+        /// <param name="url">The relative or absolute URL to resolve.</param>
+        /// <returns>An absolute URL string, or the input string if base URL is unknown or input is empty.</returns>
+        public string ResolveAbsoluteUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return url;
+
+            url = url.Trim();
+
+            if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                return url;
+            }
+
+            if (url.StartsWith("//"))
+            {
+                return "https:" + url;
+            }
+
+            if (string.IsNullOrEmpty(_baseUrl))
+                return url;
+
+            var baseUri = _baseUrl.TrimEnd('/');
+            if (!url.StartsWith("/"))
+                url = "/" + url;
+
+            return baseUri + url;
+        }
+
+        /// <summary>
         /// Authenticates using a username and password to obtain an <see cref="Auth"/> object.
         /// </summary>
         /// <param name="username">The user's login name.</param>

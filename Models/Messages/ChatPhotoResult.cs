@@ -11,7 +11,7 @@ namespace OpenVkNetApi.Models.Messages
         /// Gets or sets the service message ID generated for the photo change.
         /// </summary>
         [JsonProperty("message_id")]
-        public int MessageId { get; set; }
+        public long MessageId { get; set; }
 
         /// <summary>
         /// Gets or sets the updated chat object.

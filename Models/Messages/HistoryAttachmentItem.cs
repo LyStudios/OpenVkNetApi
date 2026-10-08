@@ -12,7 +12,7 @@ namespace OpenVkNetApi.Models.Messages
         /// Gets or sets the message ID where the attachment was sent.
         /// </summary>
         [JsonProperty("message_id")]
-        public int MessageId { get; set; }
+        public long MessageId { get; set; }
 
         /// <summary>
         /// Gets or sets the attachment.
