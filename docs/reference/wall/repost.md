@@ -30,12 +30,16 @@ var result = await api.Wall.RepostAsync(parameters);
 
 Принимает объект `WallRepostParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Object** <br> `string` | Идентификатор репостимого объекта в формате `typeowner_id_media_id` (например, `wall1_100`). <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **Message** <br> `string` | Сопроводительный текст к репосту (комментарий пользователя). <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **GroupId** <br> `int?` | Идентификатор сообщества, если репост нужно сделать на стену сообщества. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0 (репост на личную стену)</span> |
-| **MarkAsAds** <br> `bool` | Помечать ли репост как рекламу. <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Object` | `string` | `object` | `null` | Идентификатор репостимого объекта в формате `typeowner_id_media_id` (например, `wall1_100`). |
+| `Message` | `string` | `message` | `""` | Сопроводительный текст к репосту (комментарий пользователя). |
+| `Attachments` | `string` | `attachments` | `""` | — |
+| `GroupId` | `int` | `group_id` | `0` | — |
+| `AsGroup` | `bool` | `as_group` | `false` | — |
+| `Signed` | `bool` | `signed` | `false` | — |
+
+[Исходник `WallRepostParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Wall/WallRepostParams.cs)
 
 </div>
 

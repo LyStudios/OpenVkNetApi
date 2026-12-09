@@ -7,7 +7,7 @@
 # Вызов метода
 
 ```csharp
-ChatPreviewDetails preview = await api.Messages.GetChatPreviewAsync(
+var preview = await api.Messages.GetChatPreviewAsync(
     link: "https://openvk.su/messages?act=join_chat&chat=..."
 );
 ```
@@ -18,10 +18,13 @@ ChatPreviewDetails preview = await api.Messages.GetChatPreviewAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **link** <br> `string` | Ссылка-приглашение в беседу. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **fields** <br> `string` | Дополнительные поля профилей участников через запятую. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `link` | `string` | явное значение | Ссылка-приглашение в беседу. |
+| `fields` | `UserFields` | `UserFields.None`, явное значение | — |
+| `groupId` | `long` | `0`, явное значение | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
+| `act` | `string` | явное значение | — |
 
 </div>
 

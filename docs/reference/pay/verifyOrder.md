@@ -20,11 +20,12 @@ bool isValid = await api.Pay.VerifyOrderAsync(appId: 1, amount: 150.0f, signatur
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **appId** <br> `int` | Идентификатор приложения. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **amount** <br> `float` | Сумма платежа. <br> <span style="color: var(--vp-c-text-3)">вещественное число, обязательный параметр</span> |
-| **signature** <br> `string` | Подпись платежного запроса для верификации. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `appId` | `int` | явное значение | Идентификатор приложения. |
+| `amount` | `float` | явное значение | Сумма платежа. |
+| `signature` | `string` | явное значение | Подпись платежного запроса для верификации. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

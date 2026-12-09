@@ -1,15 +1,13 @@
 <div class="vk-card">
 
-# channels.getReactions
+# channels.getReactionsMapping
 
 Возвращает конфигурацию и карту реакций, доступных для канала или публикации.
 
 # Вызов метода
 
 ```csharp
-var reactions = await api.Channels.GetReactionsAsync(
-    channelId: 1
-);
+var reactions = await api.Channels.GetReactionsMappingAsync();
 ```
 
 </div>
@@ -18,9 +16,9 @@ var reactions = await api.Channels.GetReactionsAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **channelId** <br> `int` | Идентификатор канала. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

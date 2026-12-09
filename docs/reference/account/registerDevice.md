@@ -24,15 +24,14 @@ int result = await api.Account.RegisterDeviceAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **token** <br> `string` | Уникальный токен устройства для сервиса push-уведомлений. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **deviceModel** <br> `string` | Модель устройства. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
-| **deviceYear** <br> `int?` | Год выпуска устройства. <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **deviceId** <br> `string` | Уникальный идентификатор устройства. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
-| **systemVersion** <br> `string` | Версия операционной системы. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
-| **settings** <br> `string` | Сериализованный JSON с настройками push-уведомлений. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
-| **sandbox** <br> `bool?` | Использовать ли тестовый (sandbox) сервер уведомлений. <br> <span style="color: var(--vp-c-text-3)">логическое значение</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `token` | `string` | явное значение | Уникальный токен устройства для сервиса push-уведомлений. |
+| `deviceModel` | `string` | `""` | Модель устройства. |
+| `deviceYear` | `string` | `""` | — |
+| `systemVersion` | `string` | `""` | Версия операционной системы. |
+| `settings` | `string` | `""` | Сериализованный JSON с настройками push-уведомлений. |
+| `cancellationToken` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

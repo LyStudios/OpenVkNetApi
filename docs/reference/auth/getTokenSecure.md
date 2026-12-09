@@ -7,7 +7,7 @@
 # Вызов метода
 
 ```csharp
-AuthSecureToken token = await api.Auth.GetTokenSecureAsync(
+var token = await api.Auth.GetTokenSecureAsync(
     nonce: "random_nonce_123"
 );
 ```
@@ -18,11 +18,12 @@ AuthSecureToken token = await api.Auth.GetTokenSecureAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **nonce** <br> `string` | Случайная уникальная строка (nonce). |
-| **apiId** <br> `int?` | Идентификатор приложения. |
-| **clientId** <br> `string` | Идентификатор клиента. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `nonce` | `string` | `null` | Случайная уникальная строка (nonce). |
+| `apiId` | `int?` | `null` | Идентификатор приложения. |
+| `clientId` | `string` | `null` | Идентификатор клиента. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

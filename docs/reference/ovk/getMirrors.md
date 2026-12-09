@@ -11,7 +11,7 @@
 ## Вызов метода
 
 ```csharp
-List<string> mirrors = await api.Ovk.GetMirrorsAsync();
+var mirrors = await api.Ovk.GetMirrorsAsync();
 ```
 
 </div>

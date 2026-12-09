@@ -19,10 +19,11 @@ bool isAllowed = await api.Messages.IsMessagesFromGroupAllowedAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **groupId** <br> `long` | Идентификатор сообщества. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **userId** <br> `long?` | Идентификатор проверяемого пользователя (по умолчанию текущий пользователь). <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `groupId` | `long` | явное значение | Идентификатор сообщества. |
+| `userId` | `long` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

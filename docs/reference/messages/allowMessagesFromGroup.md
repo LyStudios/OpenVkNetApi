@@ -18,10 +18,11 @@ int result = await api.Messages.AllowMessagesFromGroupAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **groupId** <br> `long` | Идентификатор сообщества. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **key** <br> `string` | Произвольная строка ключа доступа. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `groupId` | `long` | явное значение | Идентификатор сообщества. |
+| `key` | `string` | `""` | Произвольная строка ключа доступа. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

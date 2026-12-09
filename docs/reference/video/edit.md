@@ -11,7 +11,8 @@
 # Вызов метода
 
 ```csharp
-VideoEditResult result = await api.Video.EditAsync(
+var result = await api.Video.EditAsync(
+    ownerId: 1,
     videoId: 10,
     name: "Новое название видео",
     desc: "Обновленное описание"
@@ -24,12 +25,15 @@ VideoEditResult result = await api.Video.EditAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **videoId** <br> `int` | Идентификатор видеозаписи. |
-| **ownerId** <br> `int` | Идентификатор владельца (по умолчанию текущий пользователь). |
-| **name** <br> `string` | Новое название видеозаписи. |
-| **desc** <br> `string` | Новое описание видеозаписи. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `ownerId` | `int` | явное значение | — |
+| `videoId` | `int` | явное значение | Идентификатор видеозаписи. |
+| `name` | `string` | `null` | Новое название видеозаписи. |
+| `desc` | `string` | `null` | Новое описание видеозаписи. |
+| `noComments` | `bool` | `false` | — |
+| `repeat` | `bool` | `false` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

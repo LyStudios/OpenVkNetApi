@@ -13,7 +13,7 @@
 ```csharp
 var history = await api.Calls.GetHistoryAsync(
     count: 20,
-    offset: 0
+    startMessageId: 0
 );
 ```
 
@@ -23,10 +23,14 @@ var history = await api.Calls.GetHistoryAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **count** <br> `int` | Количество записей в истории (по умолчанию 20). |
-| **offset** <br> `int` | Смещение относительно начала списка. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `count` | `int` | `20` | — |
+| `startMessageId` | `int` | `0` | — |
+| `fields` | `UserFields` | `UserFields.None` | — |
+| `extended` | `bool` | `false` | — |
+| `nextPagePaginationMarker` | `string` | `""` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

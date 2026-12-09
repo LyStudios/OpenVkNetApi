@@ -11,7 +11,7 @@
 # Вызов метода
 
 ```csharp
-bool ok = await api.Photos.DeleteTagAsync(
+int result = await api.Photos.DeleteTagAsync(
     ownerId: 1,
     photoId: 10,
     tagId: 5
@@ -24,11 +24,13 @@ bool ok = await api.Photos.DeleteTagAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **ownerId** <br> `int` | ID владельца фотографии. |
-| **photoId** <br> `int` | ID фотографии. |
-| **tagId** <br> `int` | ID удаляемой отметки. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `ownerId` | `int` | явное значение | ID владельца фотографии. |
+| `tagId` | `int` | явное значение | ID удаляемой отметки. |
+| `photoId` | `int` | `0` | ID фотографии. |
+| `pid` | `int` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 
@@ -36,6 +38,6 @@ bool ok = await api.Photos.DeleteTagAsync(
 
 # Результат
 
-Возвращает `bool` (`true` при успешном удалении).
+Возвращает `int` (`true` при успешном удалении).
 
 </div>

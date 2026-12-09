@@ -7,8 +7,8 @@
 # Вызов метода
 
 ```csharp
-ExchangeTokenInfo info = await api.Auth.GetExchangeTokensInfoAsync(
-    token: "exchange_token_abc"
+var info = await api.Auth.GetExchangeTokensInfoAsync(
+    exchangeTokens: "exchange_token_abc"
 );
 ```
 
@@ -18,9 +18,11 @@ ExchangeTokenInfo info = await api.Auth.GetExchangeTokensInfoAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **token** <br> `string` | Временный токен обмена. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `exchangeTokens` | `string` | `""` | — |
+| `targetAppId` | `int` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

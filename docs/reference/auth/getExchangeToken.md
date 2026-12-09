@@ -11,7 +11,7 @@
 # Вызов метода
 
 ```csharp
-ExchangeTokenResult result = await api.Auth.GetExchangeTokenAsync();
+var result = await api.Auth.GetExchangeTokenAsync();
 ```
 
 </div>

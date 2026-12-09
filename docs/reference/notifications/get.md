@@ -30,16 +30,18 @@ var collection = await api.Notifications.GetAsync(parameters);
 
 Принимает объект `NotificationsGetParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Count** <br> `int` | Количество возвращаемых уведомлений. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 10</span> |
-| **From** <br> `string` | Токен для получения следующей страницы уведомлений. <br> <span style="color: var(--vp-c-text-3)">строка, по умолчанию: пустая</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества уведомлений. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **StartFrom** <br> `string` | Значение `start_from`, полученное в предыдущем запросе для пагинации. <br> <span style="color: var(--vp-c-text-3)">строка, по умолчанию: пустая</span> |
-| **Filters** <br> `string` | Список фильтров уведомлений через запятую (например, `"mentions,likes"`). <br> <span style="color: var(--vp-c-text-3)">строка, по умолчанию: пустая</span> |
-| **StartTime** <br> `int` | Unix-время, начиная с которого необходимо вернуть уведомления. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **EndTime** <br> `int` | Unix-время, до которого необходимо вернуть уведомления. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Archived** <br> `bool` | Возвращать ли архивные уведомления. <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Count` | `int` | `count` | `10` | Количество возвращаемых уведомлений. |
+| `From` | `string` | `from` | `""` | Токен для получения следующей страницы уведомлений. |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества уведомлений. |
+| `StartFrom` | `string` | `start_from` | `""` | Значение `start_from`, полученное в предыдущем запросе для пагинации. |
+| `Filters` | `string` | `filters` | `""` | Список фильтров уведомлений через запятую (например, `"mentions,likes"`). |
+| `StartTime` | `int` | `start_time` | `0` | Unix-время, начиная с которого необходимо вернуть уведомления. |
+| `EndTime` | `int` | `end_time` | `0` | Unix-время, до которого необходимо вернуть уведомления. |
+| `Archived` | `bool` | `archived` | `false` | Возвращать ли архивные уведомления. |
+
+[Исходник `NotificationsGetParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Notifications/NotificationsGetParams.cs)
 
 </div>
 

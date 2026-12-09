@@ -17,5 +17,6 @@
 | **Profiles** <br> `List<ProfileInfo>` | Профили авторов записей (пользователей). |
 | **Groups** <br> `List<Group>` | Профили сообществ-авторов записей. |
 | **NextFrom** <br> `string` | Временной указатель для пагинации к следующей странице результатов. |
+| **NearbyPosts** <br> `List<WallNearbyPost>` | Список ближайших постов [WallNearbyPost](/reference/models/wall/wall-nearby-post), заполняемый при вызове `wall.getNearby`. |
 
 </div>

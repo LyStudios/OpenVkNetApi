@@ -22,11 +22,10 @@ int result = await api.Account.UnregisterDeviceAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **token** <br> `string` | Токен устройства, для которого отменяется регистрация. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **deviceId** <br> `string` | Уникальный идентификатор устройства. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
-| **sandbox** <br> `bool?` | Был ли токен зарегистрирован для sandbox-окружения. <br> <span style="color: var(--vp-c-text-3)">логическое значение</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `token` | `string` | явное значение | Токен устройства, для которого отменяется регистрация. |
+| `cancellationToken` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

@@ -7,9 +7,9 @@
 # Вызов метода
 
 ```csharp
-ExtendedCollection<ConversationMember> members = await api.Messages.GetConversationMembersAsync(
+var members = await api.Messages.GetConversationMembersAsync(
     peerId: 2000000001,
-    fields: "photo_50,online,sex"
+    extended: true
 );
 ```
 
@@ -19,13 +19,12 @@ ExtendedCollection<ConversationMember> members = await api.Messages.GetConversat
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **peerId** <br> `long` | Идентификатор беседы (`2000000000 + chat_id`). <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **offset** <br> `int?` | Смещение относительно начала списка участников. <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **count** <br> `int?` | Количество возвращаемых участников (по умолчанию 20). <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **extended** <br> `bool?` | Возвращать ли профили участников. <br> <span style="color: var(--vp-c-text-3)">логическое значение</span> |
-| **fields** <br> `string` | Дополнительные поля профилей участников. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `peerId` | `long` | явное значение | Идентификатор беседы (`2000000000 + chat_id`). |
+| `extended` | `bool` | `false` | — |
+| `groupId` | `long` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

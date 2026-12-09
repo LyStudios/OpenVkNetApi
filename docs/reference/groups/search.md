@@ -15,7 +15,7 @@ using OpenVkNetApi.Models.RequestParameters.Groups;
 
 var parameters = new GroupsSearchParams
 {
-    Query = "новости",
+    Q = "новости",
     Count = 10,
     Offset = 0
 };
@@ -31,12 +31,14 @@ var groupsCollection = await api.Groups.SearchAsync(parameters);
 
 Принимает объект `GroupsSearchParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Query** <br> `string` | Текст поискового запроса. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **Type** <br> `string` | Тип сообщества для фильтрации (`group`, `page` или `event`). <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества сообществ. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество сообществ, которое необходимо получить. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 1000</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Q` | `string` | `q` | `null` | Текст поискового запроса. |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества сообществ. |
+| `Count` | `int` | `count` | `100` | Количество сообществ, которое необходимо получить. |
+| `Fields` | `GroupFields` | `fields` | `GroupFields.None` | — |
+
+[Исходник `GroupsSearchParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Groups/GroupsSearchParams.cs)
 
 </div>
 

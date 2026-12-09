@@ -7,11 +7,7 @@
 # Вызов метода
 
 ```csharp
-var hints = await api.Search.GetHintsAsync(
-    query: "Павел",
-    limit: 10,
-    searchGlobal: true
-);
+var hints = await api.Search.GetHintsAsync();
 ```
 
 </div>
@@ -20,14 +16,9 @@ var hints = await api.Search.GetHintsAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **query** <br> `string` | Поисковый запрос для поиска подсказок. |
-| **offset** <br> `int` | Смещение относительно начала списка. |
-| **limit** <br> `int` | Максимальное количество подсказок (по умолчанию 10). |
-| **filters** <br> `string` | Фильтры по типам результатов (через запятую). |
-| **fields** <br> `UserFields` | Дополнительные поля профилей пользователей. |
-| **searchGlobal** <br> `bool` | Искать ли глобально по всему сервису. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

@@ -15,10 +15,10 @@ using OpenVkNetApi.Models.RequestParameters.Gifts;
 
 var parameters = new GiftsSendParams
 {
-    UserIds = "1,2",
+    UserIds = 1,
     GiftId = 45,
     Message = "С днём рождения!",
-    Privacy = 0 // Подарок увидят все
+    Privacy = false // Подарок увидят все
 };
 
 var sendResult = await api.Gifts.SendAsync(parameters);
@@ -32,12 +32,14 @@ var sendResult = await api.Gifts.SendAsync(parameters);
 
 Принимает объект `GiftsSendParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **UserIds** <br> `string` | Идентификаторы получателей подарка, разделенные запятыми. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **GiftId** <br> `int` | Уникальный идентификатор подарка из каталога. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **Message** <br> `string` | Текст сообщения, прикрепляемого к подарку. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Privacy** <br> `int` | Приватность подарка: `0` — имя отправителя и сообщение видны всем; `1` — имя отправителя и сообщение видны только получателю; `2` — имя отправителя скрыто от всех (анонимный подарок). <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `UserIds` | `int` | `user_ids` | `0` | ID получателя подарка. |
+| `GiftId` | `int` | `gift_id` | `0` | Уникальный идентификатор подарка из каталога. |
+| `Message` | `string` | `message` | `""` | Текст сообщения, прикрепляемого к подарку. |
+| `Privacy` | `bool` | `privacy` | `false` | — |
+
+[Исходник `GiftsSendParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Gifts/GiftsSendParams.cs)
 
 </div>
 

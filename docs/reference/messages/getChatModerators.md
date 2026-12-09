@@ -7,7 +7,7 @@
 # Вызов метода
 
 ```csharp
-ChatModerators moderators = await api.Messages.GetChatModeratorsAsync(
+var moderators = await api.Messages.GetChatModeratorsAsync(
     chatId: 1
 );
 ```
@@ -18,9 +18,14 @@ ChatModerators moderators = await api.Messages.GetChatModeratorsAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **chatId** <br> `long` | Идентификатор беседы. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `peerId` | `long` | `0` | — |
+| `chatId` | `long` | `0` | Идентификатор беседы. |
+| `extended` | `bool` | `false` | — |
+| `fields` | `UserFields` | `UserFields.None` | — |
+| `groupId` | `long` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

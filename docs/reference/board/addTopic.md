@@ -31,12 +31,14 @@ int topicId = await api.Board.AddTopicAsync(parameters);
 
 Принимает объект `BoardAddTopicParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **GroupId** <br> `int` | Идентификатор сообщества, в котором создается тема. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **Title** <br> `string` | Заголовок темы обсуждения. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **Text** <br> `string` | Текст первого (стартового) сообщения в теме. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **FromGroup** <br> `bool?` | Публиковать ли тему от имени сообщества. <br> <span style="color: var(--vp-c-text-3)">логический тип, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `GroupId` | `int` | `group_id` | `0` | Идентификатор сообщества, в котором создается тема. |
+| `Title` | `string` | `title` | `null` | Заголовок темы обсуждения. |
+| `Text` | `string` | `text` | `null` | Текст первого (стартового) сообщения в теме. |
+| `FromGroup` | `bool` | `from_group` | `true` | — |
+
+[Исходник `BoardAddTopicParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Board/BoardAddTopicParams.cs)
 
 </div>
 

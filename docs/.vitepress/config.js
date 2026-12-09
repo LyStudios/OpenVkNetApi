@@ -37,7 +37,7 @@ export default {
   description: 'Документация C# библиотеки для OpenVK API',
   lang: 'ru-RU',
   base: '/OpenVkNetApi/',
-  ignoreDeadLinks: true,
+  ignoreDeadLinks: false,
 
   themeConfig: {
     aside: false,
@@ -58,7 +58,8 @@ export default {
           { text: 'Введение', link: '/guide/getting-started' },
           { text: 'Авторизация', link: '/guide/authentication' },
           { text: 'Long Poll (События)', link: '/guide/long-poll' },
-          { text: 'Аудио (Музыка)', link: '/guide/audio' }
+          { text: 'Аудио (Музыка)', link: '/guide/audio' },
+          { text: 'Пакеты, VKScript и RSS', link: '/guide/advanced-api' }
         ]
       },
       {
@@ -249,9 +250,11 @@ export default {
             collapsed: true,
             items: [
               { text: 'Валидация аккаунта (AccountValidationResult)', link: '/reference/models/account-validation-result' },
+              { text: 'Следующий шаг валидации (AccountValidationNextStep)', link: '/reference/models/account-validation-next-step' },
               { text: 'Ошибка API (ApiError)', link: '/reference/models/api-error' },
               { text: 'Авторизация (Auth)', link: '/reference/models/auth' },
               { text: 'Универсальная коллекция (Collection)', link: '/reference/models/collection' },
+              { text: 'Превью комментария (CommentPreview)', link: '/reference/models/comment-preview' },
               { text: 'Информация о комментариях (CommentsInfo)', link: '/reference/models/comments-info' },
               { text: 'Расширенная коллекция (ExtendedCollection)', link: '/reference/models/extended-collection' },
               { text: 'Расширенная коллекция уведомлений (ExtendedNotificationsCollection)', link: '/reference/models/extended-notifications-collection' },
@@ -259,9 +262,19 @@ export default {
               { text: 'Счетчик отметок (LikesInfo)', link: '/reference/models/likes-info' },
               { text: 'Коллекция новостной ленты (NewsfeedCollection)', link: '/reference/models/newsfeed-collection' },
               { text: 'Коллекция уведомлений (NotificationsCollection)', link: '/reference/models/notifications-collection' },
+              { text: 'Незавершённая загрузка (PendingUploadInfo)', link: '/reference/models/pending-upload-info' },
               { text: 'Запись на стене (Post)', link: '/reference/models/post' },
-              { text: 'Информация о репостах (RepostsInfo)', link: '/reference/models/reposts-info' }
+              { text: 'Источник копирайта (PostCopyright)', link: '/reference/models/post-copyright' },
+              { text: 'Источник публикации (PostSource)', link: '/reference/models/post-source' },
+              { text: 'Просмотры записи (PostViews)', link: '/reference/models/post-views' },
+              { text: 'Информация о репостах (RepostsInfo)', link: '/reference/models/reposts-info' },
+              { text: 'Параметр запроса (RequestParam)', link: '/reference/models/request-param' }
             ]
+          },
+          {
+            text: 'Вложения (Attachments)',
+            collapsed: true,
+            items: getSidebarItems('reference/models/attachments')
           },
           {
             text: 'Аккаунт (Account)',

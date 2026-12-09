@@ -7,8 +7,8 @@
 # Вызов метода
 
 ```csharp
-Collection<Message> results = await api.Messages.SearchAsync(
-    q: "важный проект",
+var results = await api.Messages.SearchAsync(
+    query: "важный проект",
     count: 20
 );
 ```
@@ -19,16 +19,21 @@ Collection<Message> results = await api.Messages.SearchAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **q** <br> `string` | Поисковая строка. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **peerId** <br> `int?` | Идентификатор диалога/беседы для ограничения поиска. <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **date** <br> `long?` | Дата, не позднее которой должны быть найдены сообщения. <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **previewLength** <br> `int?` | Количество символов для предпросмотра найденного сообщения. <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **offset** <br> `int?` | Смещение относительно начала списка найденных сообщений. <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **count** <br> `int?` | Количество возвращаемых результатов (по умолчанию 20). <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **extended** <br> `bool?` | Возвращать ли дополнительную информацию о собеседниках. <br> <span style="color: var(--vp-c-text-3)">логическое значение</span> |
-| **fields** <br> `string` | Дополнительные поля профилей через запятую. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `query` | `string` | явное значение | — |
+| `peerId` | `long` | `0`, явное значение | — |
+| `date` | `long?` | `null`, явное значение | Дата, не позднее которой должны быть найдены сообщения. |
+| `previewLength` | `int` | `0`, явное значение | — |
+| `offset` | `int` | `0`, явное значение | — |
+| `count` | `int` | `20`, явное значение | — |
+| `extended` | `bool` | `false`, явное значение | — |
+| `fields` | `UserFields` | `UserFields.None`, явное значение | — |
+| `groupId` | `long` | `0`, явное значение | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
+| `domain` | `string` | явное значение | — |
+| `userId` | `long?` | явное значение | — |
+| `chatId` | `long?` | явное значение | — |
 
 </div>
 

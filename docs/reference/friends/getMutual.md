@@ -7,7 +7,7 @@
 # Вызов метода
 
 ```csharp
-List<int> mutual = await api.Friends.GetMutualAsync(
+var mutual = await api.Friends.GetMutualAsync(
     targetUid: 2
 );
 ```
@@ -15,7 +15,7 @@ List<int> mutual = await api.Friends.GetMutualAsync(
 Также доступна перегрузка для получения общих друзей по нескольким пользователям:
 
 ```csharp
-List<MutualFriends> mutualList = await api.Friends.GetMutualAsync(
+var mutualList = await api.Friends.GetMutualAsync(
     targetUids: new[] { 2, 3, 4 }
 );
 ```
@@ -26,14 +26,16 @@ List<MutualFriends> mutualList = await api.Friends.GetMutualAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **targetUid** <br> `int` | ID целевого пользователя. |
-| **sourceUid** <br> `int` | ID пользователя, чьи друзья сравниваются (по умолчанию текущий). |
-| **targetUids** <br> `IEnumerable<int>` | Коллекция ID пользователей. |
-| **order** <br> `string` | Порядок сортировки. |
-| **count** <br> `int` | Количество записей. |
-| **offset** <br> `int` | Смещение. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `targetUid` | `int` | явное значение | ID целевого пользователя. |
+| `sourceUid` | `int` | `0` | — |
+| `order` | `string` | `""` | Порядок сортировки. |
+| `count` | `int?` | `null` | — |
+| `offset` | `int` | `0` | Смещение. |
+| `needCommonCount` | `bool` | `false` | — |
+| `cancellationToken` | `CancellationToken` | `default` | Отмена операции. |
+| `targetUids` | `IEnumerable<int>` | явное значение | Коллекция ID пользователей. |
 
 </div>
 
@@ -41,6 +43,6 @@ List<MutualFriends> mutualList = await api.Friends.GetMutualAsync(
 
 # Результат
 
-При запросе для одного пользователя возвращает `List<int>` с идентификаторами общих друзей. При запросе коллекции пользователей возвращает `List<MutualFriends>`.
+При запросе для одного пользователя возвращает `MutualFriends` с идентификаторами общих друзей. При запросе коллекции пользователей возвращает `List<MutualFriends>`.
 
 </div>

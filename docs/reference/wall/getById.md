@@ -17,7 +17,7 @@ using OpenVkNetApi.Models.Enums;
 var postsData = await api.Wall.GetByIdAsync(
     posts: "1_45,2_99",
     extended: true,
-    fields: UserFields.FirstName | UserFields.LastName
+    fields: UserFields.Photo50 | UserFields.Domain
 );
 ```
 
@@ -27,11 +27,12 @@ var postsData = await api.Wall.GetByIdAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **posts** <br> `string` | Идентификаторы записей через запятую в формате `owner_id_post_id`. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **extended** <br> `bool` | Возвращать ли дополнительную информацию о профилях и сообществах. <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
-| **fields** <br> `UserFields` | Дополнительные поля профилей пользователей, если `extended` равен `true`. <br> <span style="color: var(--vp-c-text-3)">перечисление флагов, по умолчанию: UserFields.None</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `posts` | `string` | явное значение | Идентификаторы записей через запятую в формате `owner_id_post_id`. |
+| `extended` | `bool` | `false` | Возвращать ли дополнительную информацию о профилях и сообществах. |
+| `fields` | `UserFields` | `UserFields.None` | Дополнительные поля профилей пользователей, если `extended` равен `true`. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

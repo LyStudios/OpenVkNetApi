@@ -31,13 +31,15 @@ var collection = await api.Notes.GetCommentsAsync(parameters);
 
 Принимает объект `NotesGetCommentsParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **NoteId** <br> `int` | Идентификатор заметки. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **OwnerId** <br> `int?` | Идентификатор владельца заметки. <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества комментариев. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество комментариев, которое необходимо получить. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 100</span> |
-| **Sort** <br> `int` | Сортировка результатов. <br> <span style="color: var(--vp-c-text-3)">целое число (0 — по дате добавления в порядке возрастания, 1 — по убыванию), по умолчанию: 0</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `NoteId` | `int` | `note_id` | `0` | Идентификатор заметки. |
+| `OwnerId` | `int` | `owner_id` | `0` | — |
+| `Sort` | `int` | `sort` | `1` | Сортировка результатов. |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества комментариев. |
+| `Count` | `int` | `count` | `100` | Количество комментариев, которое необходимо получить. |
+
+[Исходник `NotesGetCommentsParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Notes/NotesGetCommentsParams.cs)
 
 </div>
 

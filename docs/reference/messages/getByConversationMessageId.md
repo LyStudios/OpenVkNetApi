@@ -7,7 +7,7 @@
 # Вызов метода
 
 ```csharp
-ExtendedCollection<Message> messages = await api.Messages.GetByConversationMessageIdAsync(
+var messages = await api.Messages.GetByConversationMessageIdAsync(
     peerId: 2000000001,
     conversationMessageIds: new long[] { 1, 2, 3 }
 );
@@ -19,12 +19,14 @@ ExtendedCollection<Message> messages = await api.Messages.GetByConversationMessa
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **peerId** <br> `long` | Идентификатор диалога/беседы. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **conversationMessageIds** <br> `IEnumerable<long>` | Список локальных идентификаторов сообщений в беседе. <br> <span style="color: var(--vp-c-text-3)">список целых чисел, обязательный параметр</span> |
-| **extended** <br> `bool?` | Возвращать ли дополнительную информацию о пользователях/сообществах. <br> <span style="color: var(--vp-c-text-3)">логическое значение</span> |
-| **fields** <br> `string` | Дополнительные поля профилей. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `peerId` | `long` | явное значение | Идентификатор диалога/беседы. |
+| `conversationMessageIds` | `IEnumerable<long>` | явное значение | Список локальных идентификаторов сообщений в беседе. |
+| `extended` | `bool` | `false` | — |
+| `fields` | `UserFields` | `UserFields.None` | — |
+| `groupId` | `long` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

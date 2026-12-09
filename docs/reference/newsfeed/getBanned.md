@@ -15,7 +15,7 @@ using OpenVkNetApi.Models.RequestParameters.Newsfeed;
 
 var parameters = new NewsfeedGetBannedParams
 {
-    UserFields = "online,sex"
+    Fields = OpenVkNetApi.Models.Enums.UserFields.Online | OpenVkNetApi.Models.Enums.UserFields.Sex
 };
 
 var bannedList = await api.Newsfeed.GetBannedAsync(parameters);
@@ -29,10 +29,14 @@ var bannedList = await api.Newsfeed.GetBannedAsync(parameters);
 
 Принимает объект `NewsfeedGetBannedParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **UserFields** <br> `string` | Дополнительные профильные поля для возвращаемых пользователей. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **GroupFields** <br> `string` | Дополнительные поля для возвращаемых сообществ. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Extended` | `bool` | `extended` | `false` | — |
+| `Fields` | `UserFields` | `fields` | `UserFields.None` | — |
+| `NameCase` | `string` | `name_case` | `"nom"` | — |
+| `Merge` | `bool` | `merge` | `false` | — |
+
+[Исходник `NewsfeedGetBannedParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Newsfeed/NewsfeedGetBannedParams.cs)
 
 </div>
 

@@ -23,13 +23,13 @@ var suggestions = await api.Friends.GetSuggestionsAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **filter** <br> `string` | Тип рекомендаций (например, `"mutual"`). |
-| **count** <br> `int` | Количество пользователей (по умолчанию 20). |
-| **offset** <br> `int` | Смещение для пагинации. |
-| **extended** <br> `bool` | Возвращать ли расширенные профили. |
-| **fields** <br> `UserFields` | Поля профилей пользователей. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `filter` | `string` | `"mutual"` | Тип рекомендаций (например, `"mutual"`). |
+| `fields` | `UserFields` | `UserFields.None` | Поля профилей пользователей. |
+| `offset` | `int` | `0` | Смещение для пагинации. |
+| `count` | `int` | `100` | — |
+| `cancellationToken` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

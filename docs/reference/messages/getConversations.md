@@ -31,12 +31,16 @@ var conversations = await api.Messages.GetConversationsAsync(parameters);
 
 Принимает объект `MessagesGetConversationsParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Count** <br> `int` | Количество возвращаемых бесед/диалогов. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 200</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества бесед. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Filter** <br> `string` | Фильтр диалогов (например, `all` — все, `unread` — только непрочитанные, `important` — отмеченные важными). <br> <span style="color: var(--vp-c-text-3)">строка, по умолчанию: "all"</span> |
-| **Extended** <br> `bool?` | Возвращать ли дополнительную информацию о пользователях/группах. <br> <span style="color: var(--vp-c-text-3)">логический тип, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества бесед. |
+| `Count` | `int` | `count` | `20` | Количество возвращаемых бесед/диалогов. |
+| `Filter` | `string` | `filter` | `"all"` | Фильтр диалогов (например, `all` — все, `unread` — только непрочитанные, `important` — отмеченные важными). |
+| `Extended` | `bool` | `extended` | `false` | — |
+| `Fields` | `UserFields` | `fields` | `UserFields.None` | — |
+| `GroupId` | `long?` | `group_id` | `null` | — |
+
+[Исходник `MessagesGetConversationsParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Messages/MessagesGetConversationsParams.cs)
 
 </div>
 

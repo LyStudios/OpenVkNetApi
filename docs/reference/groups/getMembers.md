@@ -16,7 +16,7 @@ using OpenVkNetApi.Models.Enums;
 
 var parameters = new GroupsGetMembersParams
 {
-    GroupId = "12",
+    GroupId = 12,
     Count = 20,
     Offset = 0,
     Fields = UserFields.Online
@@ -33,13 +33,15 @@ var membersCollection = await api.Groups.GetMembersAsync(parameters);
 
 Принимает объект `GroupsGetMembersParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **GroupId** <br> `string` | Идентификатор сообщества. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **Sort** <br> `string` | Сортировка участников (например, `id_asc`, `id_desc`). <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества участников. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество участников, которое необходимо получить. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 100, максимум: 1000</span> |
-| **Fields** <br> `UserFields` | Список дополнительных полей профилей пользователей, которые необходимо вернуть. <br> <span style="color: var(--vp-c-text-3)">перечисление UserFields, по умолчанию: UserFields.None</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `GroupId` | `int` | `group_id` | `0` | — |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества участников. |
+| `Count` | `int` | `count` | `10` | Количество участников, которое необходимо получить. |
+| `Fields` | `UserFields` | `fields` | `UserFields.None` | Список дополнительных полей профилей пользователей, которые необходимо вернуть. |
+| `Filter` | `string` | `filter` | `null` | — |
+
+[Исходник `GroupsGetMembersParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Groups/GroupsGetMembersParams.cs)
 
 </div>
 

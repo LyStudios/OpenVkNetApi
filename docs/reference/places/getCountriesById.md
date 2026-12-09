@@ -7,7 +7,7 @@
 # Вызов метода
 
 ```csharp
-List<PlaceCountry> countries = await api.Places.GetCountriesByIdAsync(
+var countries = await api.Places.GetCountriesByIdAsync(
     countryIds: new[] { 1, 2 }
 );
 ```
@@ -18,9 +18,10 @@ List<PlaceCountry> countries = await api.Places.GetCountriesByIdAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **countryIds** <br> `IEnumerable<int>` | Коллекция идентификаторов стран. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `countryIds` | `IEnumerable<int>` | явное значение | Коллекция идентификаторов стран. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

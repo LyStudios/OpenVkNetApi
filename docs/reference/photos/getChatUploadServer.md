@@ -22,12 +22,11 @@ var server = await api.Photos.GetChatUploadServerAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **chatId** <br> `int` | Идентификатор беседы. |
-| **cropX** <br> `int` | Координата X обрезки. |
-| **cropY** <br> `int` | Координата Y обрезки. |
-| **cropWidth** <br> `int` | Ширина обрезки. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `chatId` | `long` | явное значение | — |
+| `groupId` | `long` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

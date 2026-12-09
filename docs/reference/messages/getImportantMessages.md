@@ -7,7 +7,7 @@
 # Вызов метода
 
 ```csharp
-Collection<Message> important = await api.Messages.GetImportantMessagesAsync(
+var important = await api.Messages.GetImportantMessagesAsync(
     count: 20,
     offset: 0
 );
@@ -19,14 +19,16 @@ Collection<Message> important = await api.Messages.GetImportantMessagesAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **count** <br> `int?` | Количество сообщений для возврата (по умолчанию 20). <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **offset** <br> `int?` | Смещение относительно начала списка. <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **startMessageId** <br> `int?` | Идентификатор сообщения, начиная с которого возвращаются записи. <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **previewLength** <br> `int?` | Количество символов для предпросмотра текста сообщений. <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **extended** <br> `bool?` | Возвращать ли расширенные данные. <br> <span style="color: var(--vp-c-text-3)">логическое значение</span> |
-| **fields** <br> `string` | Дополнительные поля профилей пользователей. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `count` | `int` | `20`, явное значение | — |
+| `offset` | `int` | `0`, явное значение | — |
+| `startMessageId` | `long` | `0`, явное значение | — |
+| `previewLength` | `int` | `0`, явное значение | — |
+| `extended` | `bool` | `false`, явное значение | — |
+| `fields` | `UserFields` | `UserFields.None`, явное значение | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
+| `groupId` | `long?` | явное значение | — |
 
 </div>
 

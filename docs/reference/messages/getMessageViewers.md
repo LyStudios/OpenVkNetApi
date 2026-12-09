@@ -7,9 +7,9 @@
 # Вызов метода
 
 ```csharp
-Collection<MessageViewer> viewers = await api.Messages.GetMessageViewersAsync(
+var viewers = await api.Messages.GetMessageViewersAsync(
     peerId: 2000000001,
-    cmid: 15
+    conversationMessageId: 15
 );
 ```
 
@@ -19,13 +19,15 @@ Collection<MessageViewer> viewers = await api.Messages.GetMessageViewersAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **peerId** <br> `long` | Идентификатор беседы. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **cmid** <br> `int?` | Номер сообщения в беседе (`conversation_message_id`). <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **messageId** <br> `int?` | Глобальный идентификатор сообщения. <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **count** <br> `int?` | Количество возвращаемых читателей (по умолчанию 20). <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **offset** <br> `int?` | Смещение относительно начала списка. <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `peerId` | `long` | явное значение | Идентификатор беседы. |
+| `conversationMessageId` | `long` | `0` | — |
+| `messageId` | `long` | `0` | — |
+| `extended` | `bool` | `false` | — |
+| `fields` | `UserFields` | `UserFields.None` | — |
+| `groupId` | `long` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

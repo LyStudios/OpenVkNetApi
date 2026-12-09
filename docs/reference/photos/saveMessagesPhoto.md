@@ -13,7 +13,7 @@
 ```csharp
 var photos = await api.Photos.SaveMessagesPhotoAsync(
     photo: "...",
-    server: 1,
+    server: "1",
     hash: "..."
 );
 ```
@@ -24,11 +24,12 @@ var photos = await api.Photos.SaveMessagesPhotoAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **photo** <br> `string` | Параметр `photo`, полученный в ответе upload-сервера. |
-| **server** <br> `int` | Параметр `server`, полученный в ответе upload-сервера. |
-| **hash** <br> `string` | Параметр `hash`, полученный в ответе upload-сервера. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `photo` | `string` | явное значение | Параметр `photo`, полученный в ответе upload-сервера. |
+| `hash` | `string` | явное значение | Параметр `hash`, полученный в ответе upload-сервера. |
+| `server` | `string` | `null` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

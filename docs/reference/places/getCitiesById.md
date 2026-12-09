@@ -7,7 +7,7 @@
 # Вызов метода
 
 ```csharp
-List<PlaceCity> cities = await api.Places.GetCitiesByIdAsync(
+var cities = await api.Places.GetCitiesByIdAsync(
     cityIds: new[] { 1, 2 }
 );
 ```
@@ -18,9 +18,10 @@ List<PlaceCity> cities = await api.Places.GetCitiesByIdAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **cityIds** <br> `IEnumerable<int>` | Коллекция идентификаторов городов. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `cityIds` | `IEnumerable<int>` | явное значение | Коллекция идентификаторов городов. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

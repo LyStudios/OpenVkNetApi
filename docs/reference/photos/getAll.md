@@ -30,14 +30,15 @@ var allPhotos = await api.Photos.GetAllAsync(parameters);
 
 Принимает объект `PhotosGetAllParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **OwnerId** <br> `int?` | Идентификатор владельца фотографий. Для сообщества укажите отрицательное значение. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: текущий пользователь</span> |
-| **Offset** <br> `int` | Смещение выборки. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Максимальное количество фотографий. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 200</span> |
-| **Extended** <br> `bool` | Возвращать ли дополнительную информацию (лайки, комменты). <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
-| **NoServiceAlbums** <br> `bool` | Исключать ли сервисные альбомы (например, фото со стены). <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
-| **SkipHidden** <br> `bool` | Пропускать ли скрытые альбомы. <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `OwnerId` | `int` | `owner_id` | `0` | — |
+| `Extended` | `bool` | `extended` | `false` | Возвращать ли дополнительную информацию (лайки, комменты). |
+| `Offset` | `int` | `offset` | `0` | Смещение выборки. |
+| `Count` | `int` | `count` | `100` | Максимальное количество фотографий. |
+| `PhotoSizes` | `bool` | `photo_sizes` | `false` | — |
+
+[Исходник `PhotosGetAllParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Photos/PhotosGetAllParams.cs)
 
 </div>
 

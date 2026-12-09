@@ -31,14 +31,18 @@ var wallData = await api.Wall.GetAsync(parameters);
 
 Принимает объект `WallGetParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **OwnerId** <br> `int?` | Идентификатор пользователя или сообщества, со стены которого необходимо получить записи. Для сообщества укажите отрицательное значение. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: текущий пользователь</span> |
-| **Domain** <br> `string` | Короткий адрес пользователя или сообщества (например, `durov`). <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Offset** <br> `int` | Смещение, необходимое для выборки определенного подмножества записей. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество записей, которое необходимо получить. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 100</span> |
-| **Filter** <br> `string` | Определяет типы возвращаемых записей (`all`, `owner`, `others`). <br> <span style="color: var(--vp-c-text-3)">строка, по умолчанию: "all"</span> |
-| **Extended** <br> `bool` | Возвращать ли дополнительную информацию о профилях и сообществах. <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `OwnerId` | `int` | `owner_id` | `0` | — |
+| `Domain` | `string` | `domain` | `""` | Короткий адрес пользователя или сообщества (например, `durov`). |
+| `Offset` | `int` | `offset` | `0` | Смещение, необходимое для выборки определенного подмножества записей. |
+| `Count` | `int` | `count` | `30` | Количество записей, которое необходимо получить. |
+| `Extended` | `bool` | `extended` | `false` | Возвращать ли дополнительную информацию о профилях и сообществах. |
+| `Filter` | `string` | `filter` | `"all"` | Определяет типы возвращаемых записей (`all`, `owner`, `others`). |
+| `Rss` | `bool` | `rss` | `false` | — |
+| `ArchiveYear` | `int?` | `archive_year` | `null` | — |
+
+[Исходник `WallGetParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Wall/WallGetParams.cs)
 
 </div>
 

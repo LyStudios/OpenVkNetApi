@@ -19,10 +19,15 @@ string link = await api.Messages.GetInviteLinkAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **peerId** <br> `long` | Идентификатор назначения (`2000000000 + chat_id`). <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **reset** <br> `bool?` | Аннулировать старую ссылку и сгенерировать новую (`true`). <br> <span style="color: var(--vp-c-text-3)">логическое значение</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `peerId` | `long` | `0`, явное значение | Идентификатор назначения (`2000000000 + chat_id`). |
+| `chatId` | `long` | `0`, явное значение | — |
+| `reset` | `bool` | `false`, явное значение | — |
+| `groupId` | `long` | `0`, явное значение | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
+| `canSeeHistory` | `int?` | явное значение | — |
+| `forTopic` | `int?` | явное значение | — |
 
 </div>
 

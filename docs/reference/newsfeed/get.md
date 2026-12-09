@@ -16,7 +16,7 @@ using OpenVkNetApi.Models.RequestParameters.Newsfeed;
 var parameters = new NewsfeedGetParams
 {
     Count = 10,
-    Filter = "post"
+    Filters = "post"
 };
 
 var news = await api.Newsfeed.GetAsync(parameters);
@@ -30,12 +30,23 @@ var news = await api.Newsfeed.GetAsync(parameters);
 
 Принимает объект `NewsfeedGetParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Filters** / **Filter** <br> `string` | Список типов источников новостей, разделенных запятыми (например, `post`). По умолчанию `post`. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Count** <br> `int` | Количество записей, которое необходимо получить. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 100</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества записей. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **StartFrom** <br> `string` | Идентификатор, необходимый для получения следующей страницы результатов (пагинация нового стиля). <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Fields` | `UserFields` | `fields` | `UserFields.None` | — |
+| `StartFrom` | `string` | `start_from` | `"0"` | Идентификатор, необходимый для получения следующей страницы результатов (пагинация нового стиля). |
+| `StartTime` | `int` | `start_time` | `0` | — |
+| `EndTime` | `int` | `end_time` | `0` | — |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества записей. |
+| `Count` | `int` | `count` | `30` | Количество записей, которое необходимо получить. |
+| `Extended` | `bool` | `extended` | `false` | — |
+| `ForGodSakePleaseDoNotReportAboutMyOnlineActivity` | `bool` | `forGodSakePleaseDoNotReportAboutMyOnlineActivity` | `false` | — |
+| `WithAlienWallPosts` | `bool` | `with_alien_wall_posts` | `false` | — |
+| `Filters` | `string` | `filters` | `"post"` | — |
+| `ListId` | `int?` | `list_id` | `null` | — |
+| `ReturnBanned` | `bool?` | `return_banned` | `null` | — |
+| `ReturnNsfw` | `bool?` | `return_nsfw` | `null` | — |
+
+[Исходник `NewsfeedGetParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Newsfeed/NewsfeedGetParams.cs)
 
 </div>
 

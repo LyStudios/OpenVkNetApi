@@ -11,7 +11,7 @@
 # Вызов метода
 
 ```csharp
-VideoCreateCommentResult result = await api.Video.CreateCommentAsync(
+var result = await api.Video.CreateCommentAsync(
     videoId: 10,
     message: "Отличное видео!"
 );
@@ -23,14 +23,17 @@ VideoCreateCommentResult result = await api.Video.CreateCommentAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **videoId** <br> `int` | Идентификатор видеозаписи. |
-| **ownerId** <br> `int` | Идентификатор владельца видеозаписи. |
-| **message** <br> `string` | Текст комментария. |
-| **replyToComment** <br> `int` | ID комментария, на который пишется ответ. |
-| **stickerId** <br> `int` | ID прикрепляемого стикера. |
-| **attachments** <br> `string` | Прикрепляемые медиавложения через запятую. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `videoId` | `int` | явное значение | Идентификатор видеозаписи. |
+| `ownerId` | `int` | `0` | Идентификатор владельца видеозаписи. |
+| `message` | `string` | `""` | Текст комментария. |
+| `text` | `string` | `""` | — |
+| `replyToCid` | `int` | `0` | — |
+| `replyToComment` | `int` | `0` | ID комментария, на который пишется ответ. |
+| `stickerId` | `int` | `0` | ID прикрепляемого стикера. |
+| `attachments` | `string` | `""` | Прикрепляемые медиавложения через запятую. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

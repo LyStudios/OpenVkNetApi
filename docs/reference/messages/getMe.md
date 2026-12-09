@@ -1,29 +1,14 @@
-<div class="vk-card">
-
 # messages.getMe
 
-Возвращает информацию о текущем пользователе в контексте системы сообщений OpenVK IM.
-
-# Вызов метода
+Возвращает идентификатор, под которым текущий пользователь или сообщество работает в OpenVK-IM. Требуются авторизация и включённый IM Broker.
 
 ```csharp
-User user = await api.Messages.GetMeAsync();
+var identityId = await api.Messages.GetMeIdAsync();
 ```
 
-</div>
+| Параметр C# | Тип C# | Значение по умолчанию |
+| --- | --- | --- |
+| `groupId` | `long` | `0` для текущего пользователя |
+| `ct` | `CancellationToken` | `default` |
 
-<div class="vk-card">
-
-# Параметры
-
-Метод не принимает параметров.
-
-</div>
-
-<div class="vk-card">
-
-# Результат
-
-Возвращает объект `User`, представляющий профиль текущего пользователя.
-
-</div>
+OpenVK-IM возвращает числовой ID в поле `response`. `GetMeIdAsync` возвращает `long`. Существующий `GetMeAsync` сохраняет тип `JObject` и представляет числовой ответ как объект с полем `id`.

@@ -8,7 +8,6 @@
 
 ```csharp
 var subs = await api.Wall.GetSubscriptionsAsync(
-    userId: 1,
     count: 20
 );
 ```
@@ -19,12 +18,13 @@ var subs = await api.Wall.GetSubscriptionsAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **userId** <br> `int` | Идентификатор пользователя. |
-| **extended** <br> `bool` | Возвращать ли полные объекты сообществ/пользователей. |
-| **count** <br> `int` | Количество подписок. |
-| **offset** <br> `int` | Смещение для выборки. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `offset` | `int` | `0` | Смещение для выборки. |
+| `count` | `int` | `20` | Количество подписок. |
+| `extended` | `bool` | `false` | Возвращать ли полные объекты сообществ/пользователей. |
+| `fields` | `UserFields` | `UserFields.None` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

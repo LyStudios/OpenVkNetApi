@@ -31,13 +31,28 @@ var sentIds = await api.Messages.SendAsync(parameters);
 
 Принимает объект `MessagesSendParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **PeerId** <br> `long` | Идентификатор назначения (ID пользователя, беседы или сообщества). <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **Message** <br> `string` | Текст сообщения. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр (если не переданы вложения)</span> |
-| **RandomId** <br> `long?` | Уникальный идентификатор, предназначенный для предотвращения повторной отправки одного и того же сообщения. <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
-| **UserId** <br> `long?` | Идентификатор пользователя, которому отправляется сообщение (устарело, рекомендуется использовать `PeerId`). <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
-| **Attachment** <br> `string` | Медиавложения к сообщению, перечисленные через запятую (например, `photo100_500,doc200_600`). <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `UserId` | `long?` | `user_id` | `null` | Идентификатор пользователя, которому отправляется сообщение (устарело, рекомендуется использовать `PeerId`). |
+| `PeerId` | `long?` | `peer_id` | `null` | — |
+| `RandomId` | `long?` | `random_id` | `null` | Уникальный идентификатор, предназначенный для предотвращения повторной отправки одного и того же сообщения. |
+| `Domain` | `string` | `domain` | `null` | — |
+| `ChatId` | `long?` | `chat_id` | `null` | — |
+| `UserIds` | `string` | `user_ids` | `null` | — |
+| `Message` | `string` | `message` | `null` | Текст сообщения. |
+| `StickerId` | `int?` | `sticker_id` | `null` | — |
+| `ForGodSakePleaseDoNotReportAboutMyOnlineActivity` | `bool` | `forGodSakePleaseDoNotReportAboutMyOnlineActivity` | `false` | — |
+| `Attachment` | `string` | `attachment` | `null` | Медиавложения к сообщению, перечисленные через запятую (например, `photo100_500,doc200_600`). |
+| `GroupId` | `long?` | `group_id` | `null` | — |
+| `Unnoticed` | `bool?` | `unnoticed` | `null` | — |
+| `Guid` | `long?` | `guid` | `null` | — |
+| `ReplyTo` | `long?` | `reply_to` | `null` | — |
+| `ForwardMessages` | `string` | `forward_messages` | `null` | — |
+| `Forward` | `string` | `forward` | `null` | — |
+| `Latitude` | `double?` | `lat` | `null` | — |
+| `Longitude` | `double?` | `long` | `null` | — |
+
+[Исходник `MessagesSendParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Messages/MessagesSendParams.cs)
 
 </div>
 
@@ -48,3 +63,20 @@ var sentIds = await api.Messages.SendAsync(parameters);
 Возвращает список `List<long>`, содержащий уникальные идентификаторы отправленных сообщений.
 
 </div>
+
+## Несколько адресатов
+
+Для одного адресата используйте `SendAsync` с `PeerId`. Передайте `UserIds` для серверной формы `user_ids`, которая возвращает список числовых ID. Для формы `peer_ids` используйте `SendToPeersAsync`. Проверенная версия OpenVK принимает до 25 адресатов и может вернуть успех для одних и ошибку для других.
+
+```csharp
+using OpenVkNetApi.Models.RequestParameters.Messages;
+
+var results = await api.Messages.SendToPeersAsync(new long[] { 1, 2 }, new MessagesSendParams
+{
+    Message = "Привет!"
+});
+foreach (var result in results)
+    Console.WriteLine(result.Error?.Description ?? result.MessageId?.ToString());
+```
+
+`MessagesSendParams` также поддерживает `GroupId`, `ChatId`, `Domain`, `StickerId`, `ReplyTo`, `ForwardMessages`, JSON-описание `Forward`, `Guid`, `Unnoticed`, `Latitude` и `Longitude`. Для повторной отправки одиночного сообщения сохраняйте исходный `RandomId`. В пакетных ветках `user_ids` и `peer_ids` проверенный сервер сам создаёт случайные ID для отдельных отправок.

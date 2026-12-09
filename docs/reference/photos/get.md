@@ -16,7 +16,7 @@ using OpenVkNetApi.Models.RequestParameters.Photos;
 var parameters = new PhotosGetParams
 {
     OwnerId = 1,
-    AlbumId = 12,
+    AlbumId = "12",
     Count = 10
 };
 
@@ -31,18 +31,19 @@ var photosCollection = await api.Photos.GetAsync(parameters);
 
 Принимает объект `PhotosGetParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **OwnerId** <br> `int?` | Идентификатор владельца альбома (пользователя или сообщества). Для сообщества используйте отрицательное значение. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: текущий пользователь</span> |
-| **AlbumId** <br> `string` | Идентификатор альбома. Принимает числовой ID или системные имена: `"profile"`, `"wall"`, `"saved"`. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **PhotoIds** <br> `string` | Список идентификаторов фотографий через запятую. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Rev** <br> `bool` | Порядок сортировки (true — обратный, false — прямой). <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
-| **Extended** <br> `bool` | Возвращать ли дополнительную информацию (лайки, теги и др.). <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
-| **FeedType** <br> `string` | Тип фида. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Feed** <br> `int?` | Фид. <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества фотографий. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество возвращаемых фотографий. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 50, максимум: 1000</span> |
-| **Limit** <br> `int?` | Лимит возвращаемых фотографий (альтернативное имя для Count в OpenVK). <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `OwnerId` | `int` | `owner_id` | `0` | — |
+| `AlbumId` | `string` | `album_id` | `null` | Идентификатор альбома. Принимает числовой ID или системные имена: `"profile"`, `"wall"`, `"saved"`. |
+| `PhotoIds` | `string` | `photo_ids` | `""` | Список идентификаторов фотографий через запятую. |
+| `Extended` | `bool` | `extended` | `false` | Возвращать ли дополнительную информацию (лайки, теги и др.). |
+| `PhotoSizes` | `bool` | `photo_sizes` | `false` | — |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества фотографий. |
+| `Count` | `int` | `count` | `10` | Количество возвращаемых фотографий. |
+| `Limit` | `int?` | `limit` | `null` | Лимит возвращаемых фотографий (альтернативное имя для Count в OpenVK). |
+| `Rev` | `bool?` | `rev` | `null` | — |
+
+[Исходник `PhotosGetParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Photos/PhotosGetParams.cs)
 
 </div>
 

@@ -97,7 +97,7 @@ await api.Audio.MoveToAlbumAsync(playlistId, "1_456239012");
 // Устанавливаем текущий статус вещания
 // Параметр audio принимает ID в формате "owner_id_audio_id"
 // Параметр targetIds указывает ID получателей статуса (например, ваш ID)
-await api.Audio.SetBroadcastAsync("1_456239012", api.CurrentUserId.ToString());
+await api.Audio.SetBroadcastAsync("1_456239012", (await api.Account.GetViewerIdAsync()).ToString());
 ```
 
 </div>

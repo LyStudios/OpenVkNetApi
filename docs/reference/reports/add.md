@@ -32,13 +32,15 @@ int result = await api.Reports.AddAsync(parameters);
 
 Принимает объект `ReportsAddParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Type** <br> `string` | Тип объекта жалобы (`user` — пользователь, `group` — сообщество, `post` — запись на стене и т.д.). <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **OwnerId** <br> `int` | Идентификатор владельца объекта. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **ItemId** <br> `int?` | Идентификатор самого объекта (например, ID поста, если жалоба на пост). <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
-| **Reason** <br> `int` | Причина жалобы (числовое значение от 0 до 8). <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **Comment** <br> `string` | Дополнительный комментарий к жалобе. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `OwnerId` | `int` | `owner_id` | `0` | Идентификатор владельца объекта. |
+| `Comment` | `string` | `comment` | `""` | Дополнительный комментарий к жалобе. |
+| `Reason` | `int` | `reason` | `0` | Причина жалобы (числовое значение от 0 до 8). |
+| `Type` | `string` | `type` | `""` | Тип объекта жалобы (`user` — пользователь, `group` — сообщество, `post` — запись на стене и т.д.). |
+| `ReportSource` | `string` | `report_source` | `""` | — |
+
+[Исходник `ReportsAddParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Reports/ReportsAddParams.cs)
 
 </div>
 

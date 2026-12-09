@@ -19,10 +19,12 @@ int result = await api.Messages.MarkAsAnsweredConversationAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **peerId** <br> `long` | Идентификатор диалога. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **answered** <br> `bool` | `true` — пометить отвеченным, `false` — пометить неотвеченным (по умолчанию true). <br> <span style="color: var(--vp-c-text-3)">логическое значение</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `peerId` | `long` | явное значение | Идентификатор диалога. |
+| `answered` | `bool` | `true` | — |
+| `groupId` | `long` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

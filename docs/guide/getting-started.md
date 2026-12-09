@@ -36,8 +36,8 @@ Install-Package OpenVkNetApi
 ```csharp
 using OpenVkNetApi;
 
-// Инициализируем API-клиент для официального сервера
-var api = new OpenVkApi("https://api.openvk.org");
+// Инициализируем API-клиент для своего инстанса
+var api = new OpenVkApi("https://openvk.example");
 ```
 
 </div>
@@ -51,23 +51,24 @@ var api = new OpenVkApi("https://api.openvk.org");
 ```csharp
 using System;
 using System.Threading.Tasks;
+using OpenVkNetApi.Models.RequestParameters.Users;
 using OpenVkNetApi;
 
 class Program
 {
     static async Task Main(string[] args)
     {
-        var api = new OpenVkApi("https://api.openvk.org");
+        var api = new OpenVkApi("https://openvk.example");
 
         // Авторизуемся перед выполнением запросов
         await api.AuthorizeAsync("ваш_логин", "ваш_пароль");
 
         // Запрашиваем информацию о пользователе с ID 1
-        var users = await api.Users.GetAsync("1");
+        var users = await api.Users.GetAsync(new UsersGetParams { UserIds = "1" });
         
         if (users.Count > 0)
         {
-            var user = users.Items[0];
+            var user = users[0];
             Console.WriteLine($"Имя: {user.FirstName} {user.LastName}");
             Console.WriteLine($"Никнейм: {user.ScreenName}");
         }
@@ -76,3 +77,11 @@ class Program
 ```
 
 </div>
+
+## Совместимость
+
+Пакет собирается для `netstandard1.1`. Для Windows Phone 8.1 сохранён Newtonsoft.Json 10.0.3. С этой версией проверена компиляция потребителя с эталонными сборками WPA 8.1. Запуск на устройстве зависит от приложения, TLS и целевого инстанса. Для этой зависимости сохраняется предупреждение `NU1903`. Библиотека ограничивает глубину разбора своих JSON-ответов 64 уровнями.
+
+Примеры используют `https://openvk.example` как адрес-заполнитель. Подставьте адрес инстанса, на котором у вас есть доступ.
+
+[Пакетные вызовы, VKScript, RSS и JSON](/guide/advanced-api)

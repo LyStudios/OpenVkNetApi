@@ -20,9 +20,10 @@ var settings = await api.Groups.GetSettingsAsync(groupId: "12");
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **groupId** <br> `string` | Идентификатор сообщества. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `groupId` | `string` | явное значение | Идентификатор сообщества. |
+| `cancellationToken` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

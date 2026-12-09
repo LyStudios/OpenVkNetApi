@@ -7,7 +7,9 @@
 ## Вызов метода
 
 ```csharp
-WallGet nearbyPosts = await api.Wall.GetNearbyAsync(ownerId: 10, postId: 42);
+var nearbyPosts = await api.Wall.GetNearbyPostsAsync(ownerId: 10, postId: 42);
+// Совместимый вариант, возвращающий WallGet с заполненным полем NearbyPosts:
+var wallGet = await api.Wall.GetNearbyAsync(ownerId: 10, postId: 42);
 ```
 
 </div>
@@ -16,10 +18,11 @@ WallGet nearbyPosts = await api.Wall.GetNearbyAsync(ownerId: 10, postId: 42);
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **ownerId** <br> `int` | **Обязательный.** Идентификатор владельца поста. |
-| **postId** <br> `int` | **Обязательный.** Идентификатор базового поста, содержащего координаты. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `ownerId` | `int` | явное значение | — |
+| `postId` | `int` | явное значение | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 
@@ -27,6 +30,6 @@ WallGet nearbyPosts = await api.Wall.GetNearbyAsync(ownerId: 10, postId: 42);
 
 # Результат
 
-Возвращает объект [WallGet](/reference/models/wall/wall-get), содержащий найденные посты.
+`GetNearbyPostsAsync` возвращает `List<WallNearbyPost>` (массив объектов [WallNearbyPost](/reference/models/wall/wall-nearby-post), соответствующий формату ответа OpenVK). `GetNearbyAsync` сохранён для обратной совместимости: он возвращает объект [WallGet](/reference/models/wall/wall-get) с заполненным свойством `NearbyPosts` и полем `Count`.
 
 </div>

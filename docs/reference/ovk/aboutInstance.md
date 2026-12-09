@@ -15,7 +15,7 @@ using OpenVkNetApi.Models.Enums;
 
 var info = await api.Ovk.AboutInstanceAsync(
     fields: OvkInstanceFields.Statistics | OvkInstanceFields.Links,
-    adminFields: UserFields.FirstName | UserFields.LastName,
+    adminFields: UserFields.Photo50 | UserFields.Domain,
     groupFields: GroupFields.None
 );
 ```
@@ -26,11 +26,12 @@ var info = await api.Ovk.AboutInstanceAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **fields** <br> `OvkInstanceFields` | Битовые флаги для выбора возвращаемых полей инстанса (статистика, ссылки, администраторы, популярные сообщества). <br> <span style="color: var(--vp-c-text-3)">перечисление флагов, по умолчанию: None</span> |
-| **adminFields** <br> `UserFields` | Дополнительные поля профилей администраторов, если они запрашиваются. <br> <span style="color: var(--vp-c-text-3)">перечисление флагов, по умолчанию: None</span> |
-| **groupFields** <br> `GroupFields` | Дополнительные поля профилей сообществ, если они запрашиваются. <br> <span style="color: var(--vp-c-text-3)">перечисление флагов, по умолчанию: None</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `fields` | `OvkInstanceFields` | `OvkInstanceFields.None` | Битовые флаги для выбора возвращаемых полей инстанса (статистика, ссылки, администраторы, популярные сообщества). |
+| `adminFields` | `UserFields` | `UserFields.None` | Дополнительные поля профилей администраторов, если они запрашиваются. |
+| `groupFields` | `GroupFields` | `GroupFields.None` | Дополнительные поля профилей сообществ, если они запрашиваются. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

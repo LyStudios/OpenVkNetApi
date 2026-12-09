@@ -15,7 +15,7 @@ using OpenVkNetApi.Models.RequestParameters.Video;
 
 var parameters = new VideoSearchParams
 {
-    Query = "клип",
+    Q = "клип",
     Count = 10
 };
 
@@ -30,12 +30,16 @@ var videoCollection = await api.Video.SearchAsync(parameters);
 
 Принимает объект `VideoSearchParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Query** <br> `string` | Поисковый запрос. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **Sort** <br> `int` | Сортировка (например, 2 — по дате добавления). <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 2</span> |
-| **Offset** <br> `int` | Смещение относительно начала выборки. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество видеозаписей. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 200</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Q` | `string` | `q` | `""` | Поисковый запрос. |
+| `Sort` | `int` | `sort` | `0` | Сортировка (например, 2 — по дате добавления). |
+| `Offset` | `int` | `offset` | `0` | Смещение относительно начала выборки. |
+| `Count` | `int` | `count` | `10` | Количество видеозаписей. |
+| `Extended` | `bool` | `extended` | `false` | — |
+| `Fields` | `UserFields` | `fields` | `UserFields.None` | — |
+
+[Исходник `VideoSearchParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Video/VideoSearchParams.cs)
 
 </div>
 

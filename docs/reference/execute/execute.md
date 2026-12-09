@@ -7,6 +7,8 @@
 ## Вызов метода
 
 ```csharp
+using OpenVkNetApi.Models.Users;
+
 // Типизированный вызов:
 var result = await api.Execute.ExecuteAsync<List<User>>("return API.users.get({'user_ids': 1});");
 
@@ -20,9 +22,10 @@ var jsonResult = await api.Execute.ExecuteAsync("return { 'time': API.utils.getS
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **code** <br> `string` | **Обязательный.** Исполняемый код на языке VKScript. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `code` | `string` | явное значение | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

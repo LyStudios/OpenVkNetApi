@@ -31,14 +31,18 @@ var groupsCollection = await api.Groups.GetAsync(parameters);
 
 Принимает объект `GroupsGetParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **UserId** <br> `int?` | Идентификатор пользователя, список сообществ которого нужно получить. Если не указан, возвращает сообщества текущего пользователя. <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
-| **Extended** <br> `bool?` | Возвращать ли полную информацию о сообществах. <br> <span style="color: var(--vp-c-text-3)">логический тип, необязательный параметр</span> |
-| **Filter** <br> `string` | Список типов сообществ, которые необходимо вернуть, разделенных запятыми (например, `admin,editor,moder,groups,publics,events`). <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Fields** <br> `string` | Список дополнительных полей сообществ, которые необходимо вернуть. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества сообществ. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество сообществ, которое необходимо получить. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 100, максимум: 1000</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `UserId` | `int` | `user_id` | `0` | — |
+| `Fields` | `GroupFields` | `fields` | `GroupFields.None` | — |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества сообществ. |
+| `Count` | `int` | `count` | `6` | Количество сообществ, которое необходимо получить. |
+| `Online` | `bool` | `online` | `false` | — |
+| `Filter` | `string` | `filter` | `"groups"` | Список типов сообществ, которые необходимо вернуть, разделенных запятыми (например, `admin,editor,moder,groups,publics,events`). |
+| `Extended` | `bool` | `extended` | `false` | — |
+| `MessagesEnabled` | `bool?` | `messages_enabled` | `null` | — |
+
+[Исходник `GroupsGetParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Groups/GroupsGetParams.cs)
 
 </div>
 

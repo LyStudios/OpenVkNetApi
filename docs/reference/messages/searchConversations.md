@@ -7,8 +7,8 @@
 # Вызов метода
 
 ```csharp
-ExtendedCollection<Conversation> conversations = await api.Messages.SearchConversationsAsync(
-    q: "разработчики",
+var conversations = await api.Messages.SearchConversationsAsync(
+    query: "разработчики",
     count: 20
 );
 ```
@@ -19,12 +19,14 @@ ExtendedCollection<Conversation> conversations = await api.Messages.SearchConver
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **q** <br> `string` | Поисковая подстрока для поиска диалогов. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **count** <br> `int?` | Количество возвращаемых диалогов (по умолчанию 20). <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **extended** <br> `bool?` | Возвращать ли профили участников и сообществ. <br> <span style="color: var(--vp-c-text-3)">логическое значение</span> |
-| **fields** <br> `string` | Дополнительные поля профилей. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `query` | `string` | явное значение | — |
+| `count` | `int` | `20` | — |
+| `extended` | `bool` | `false` | — |
+| `fields` | `UserFields` | `UserFields.None` | — |
+| `groupId` | `long` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 
@@ -35,3 +37,5 @@ ExtendedCollection<Conversation> conversations = await api.Messages.SearchConver
 Возвращает `ExtendedCollection<Conversation>`, содержащий список найденных диалогов, а также профили и сообщества при `extended = true`.
 
 </div>
+
+OpenVK может вернуть `items` как объекты с вложенным `conversation`. Библиотека извлекает эти беседы в `Items`. Если `profiles` или `groups` содержит только числовые ссылки, в модели присутствуют соответствующие ID. Остальные поля профиля в таком ответе не заполнены. Для получения полного серверного ответа, включая соседние поля элементов, используйте `CallRawAsync`.

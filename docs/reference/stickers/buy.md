@@ -11,7 +11,7 @@
 # Вызов метода
 
 ```csharp
-StickerBuyResult result = await api.Stickers.BuyAsync(packId: 5);
+var result = await api.Stickers.BuyAsync(stickerpackId: 5);
 ```
 
 </div>
@@ -20,9 +20,10 @@ StickerBuyResult result = await api.Stickers.BuyAsync(packId: 5);
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **packId** <br> `int` | Идентификатор приобретаемого набора стикеров. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `stickerpackId` | `int` | явное значение | Идентификатор приобретаемого набора стикеров. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

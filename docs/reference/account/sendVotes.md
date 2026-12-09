@@ -12,7 +12,7 @@
 
 ```csharp
 var balance = await api.Account.SendVotesAsync(receiverId: 1, value: 10, message: "Спасибо за помощь!");
-Console.WriteLine($"Остаток баланса: {balance.Balance}");
+Console.WriteLine($"Остаток баланса: {balance.Votes}");
 ```
 
 </div>
@@ -21,11 +21,12 @@ Console.WriteLine($"Остаток баланса: {balance.Balance}");
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **receiverId** <br> `int` | Идентификатор пользователя-получателя перевода. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **value** <br> `int` | Количество переводимых голосов. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **message** <br> `string` | Сопроводительное сообщение к переводу. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `receiverId` | `int` | явное значение | Идентификатор пользователя-получателя перевода. |
+| `value` | `int` | явное значение | Количество переводимых голосов. |
+| `message` | `string` | `""` | Сопроводительное сообщение к переводу. |
+| `cancellationToken` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

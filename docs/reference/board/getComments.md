@@ -32,12 +32,16 @@ var commentsList = await api.Board.GetCommentsAsync(parameters);
 
 Принимает объект `BoardGetCommentsParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **GroupId** <br> `int` | Идентификатор сообщества, в котором находится тема. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **TopicId** <br> `int` | Идентификатор темы обсуждения. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества комментариев. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество комментариев, которое необходимо получить. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 100</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `GroupId` | `int` | `group_id` | `0` | Идентификатор сообщества, в котором находится тема. |
+| `TopicId` | `int` | `topic_id` | `0` | Идентификатор темы обсуждения. |
+| `NeedLikes` | `bool` | `need_likes` | `false` | — |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества комментариев. |
+| `Count` | `int` | `count` | `10` | Количество комментариев, которое необходимо получить. |
+| `Extended` | `bool` | `extended` | `false` | — |
+
+[Исходник `BoardGetCommentsParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Board/BoardGetCommentsParams.cs)
 
 </div>
 

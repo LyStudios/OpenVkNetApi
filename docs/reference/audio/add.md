@@ -30,11 +30,14 @@ string newAudioId = await api.Audio.AddAsync(parameters);
 
 Принимает объект `AudioAddParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **AudioId** <br> `int` | Идентификатор добавляемой аудиозаписи. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **OwnerId** <br> `int` | Идентификатор владельца аудиозаписи. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **GroupId** <br> `int?` | Идентификатор сообщества, если аудиозапись добавляется в сообщество. <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `AudioId` | `int` | `audio_id` | `0` | Идентификатор добавляемой аудиозаписи. |
+| `OwnerId` | `int` | `owner_id` | `0` | Идентификатор владельца аудиозаписи. |
+| `GroupId` | `int?` | `group_id` | `null` | Идентификатор сообщества, если аудиозапись добавляется в сообщество. |
+| `AlbumId` | `int?` | `album_id` | `null` | — |
+
+[Исходник `AudioAddParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Audio/AudioAddParams.cs)
 
 </div>
 

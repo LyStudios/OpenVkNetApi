@@ -8,8 +8,9 @@
 
 ```csharp
 int result = await api.Messages.ReportAsync(
+    peerId: 2000000001,
     messageId: 1234,
-    reason: 0
+    type: "spam"
 );
 ```
 
@@ -19,10 +20,14 @@ int result = await api.Messages.ReportAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **messageId** <br> `long` | Идентификатор сообщения, на которое отправляется жалоба. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **reason** <br> `int?` | Причина жалобы (`0` — спам, `1` — детская порнография, `2` — экстремизм, `3` — насилие, `4` — пропаганда наркотиков, `5` — материал для взрослых, `6` — оскорбление). <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `peerId` | `long` | явное значение | — |
+| `messageId` | `long` | явное значение | Идентификатор сообщения, на которое отправляется жалоба. |
+| `type` | `string` | `"spam"` | — |
+| `comment` | `string` | `""` | — |
+| `groupId` | `long?` | `null` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

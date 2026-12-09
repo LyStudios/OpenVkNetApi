@@ -22,11 +22,13 @@ var conversations = await api.Messages.GetConversationsByIdAsync(peerIds: "1,2",
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **peerIds** <br> `string` | Список идентификаторов диалогов, разделенных запятыми. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **extended** <br> `bool` | Возвращать ли дополнительную информацию о собеседниках (в поле profiles/groups). <br> <span style="color: var(--vp-c-text-3)">логический тип, по умолчанию: false</span> |
-| **fields** <br> `UserFields` | Список дополнительных полей профилей пользователей для расширенного ответа. <br> <span style="color: var(--vp-c-text-3)">перечисление UserFields, по умолчанию: UserFields.None</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `peerIds` | `string`, `IEnumerable<long>` | явное значение | Список идентификаторов диалогов, разделенных запятыми. |
+| `extended` | `bool` | `false`, явное значение | Возвращать ли дополнительную информацию о собеседниках (в поле profiles/groups). |
+| `fields` | `UserFields` | `UserFields.None`, явное значение | Список дополнительных полей профилей пользователей для расширенного ответа. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
+| `groupId` | `long?` | явное значение | — |
 
 </div>
 
