@@ -1,3 +1,4 @@
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using OpenVkNetApi.Models;
 using OpenVkNetApi.Models.Account;
@@ -48,7 +49,7 @@ namespace OpenVkNetApi.Methods
         /// <returns>An integer representing the API's success code (usually <c>1</c> on success).</returns>
         public Task<int> SetOnlineAsync(CancellationToken cancellationToken = default)
         {
-            return GetAsync<int>("setOnline", cancellationToken: cancellationToken);
+            return PostAsync<int>("setOnline", cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -58,7 +59,7 @@ namespace OpenVkNetApi.Methods
         /// <returns>An integer representing the API's success code (usually <c>1</c> on success).</returns>
         public Task<int> SetOfflineAsync(CancellationToken cancellationToken = default)
         {
-            return GetAsync<int>("setOffline", cancellationToken: cancellationToken);
+            return PostAsync<int>("setOffline", cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -92,7 +93,7 @@ namespace OpenVkNetApi.Methods
         /// <returns>An <see cref="AccountSaveProfile"/> object with the result of the save operation.</returns>
         public Task<AccountSaveProfile> SaveProfileInfoAsync(SaveProfileInfoParams @params, CancellationToken cancellationToken = default)
         {
-            return GetAsync<AccountSaveProfile>("saveProfileInfo", @params, cancellationToken: cancellationToken);
+            return PostAsync<AccountSaveProfile>("saveProfileInfo", @params, cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -131,7 +132,7 @@ namespace OpenVkNetApi.Methods
                 .Add("message", message)
                 .ToDictionary();
 
-            return GetAsync<AccountBalance>("sendVotes", parameters, cancellationToken: cancellationToken);
+            return PostAsync<AccountBalance>("sendVotes", parameters, cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -143,7 +144,7 @@ namespace OpenVkNetApi.Methods
         public Task<int> BanAsync(int ownerId, CancellationToken cancellationToken = default)
         {
             var parameters = new RequestParams().Add("owner_id", ownerId).ToDictionary();
-            return GetAsync<int>("ban", parameters, cancellationToken: cancellationToken);
+            return PostAsync<int>("ban", parameters, cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -155,7 +156,7 @@ namespace OpenVkNetApi.Methods
         public Task<int> UnbanAsync(int ownerId, CancellationToken cancellationToken = default)
         {
             var parameters = new RequestParams().Add("owner_id", ownerId).ToDictionary();
-            return GetAsync<int>("unban", parameters, cancellationToken: cancellationToken);
+            return PostAsync<int>("unban", parameters, cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -185,7 +186,22 @@ namespace OpenVkNetApi.Methods
         /// <returns>An <see cref="AccountSaveInterests"/> object with the result of the save operation.</returns>
         public Task<AccountSaveInterests> SaveInterestsInfoAsync(SaveInterestsInfoParams @params, CancellationToken cancellationToken = default)
         {
-            return GetAsync<AccountSaveInterests>("saveInterestsInfo", @params, cancellationToken: cancellationToken);
+            Dictionary<string, string> parameters = null;
+            if (@params != null)
+            {
+                parameters = new RequestParams()
+                    .AddAllowEmpty("interests", @params.Interests)
+                    .AddAllowEmpty("fav_music", @params.FavMusic)
+                    .AddAllowEmpty("fav_films", @params.FavFilms)
+                    .AddAllowEmpty("fav_shows", @params.FavShows)
+                    .AddAllowEmpty("fav_books", @params.FavBooks)
+                    .AddAllowEmpty("fav_quote", @params.FavQuote)
+                    .AddAllowEmpty("fav_games", @params.FavGames)
+                    .AddAllowEmpty("about", @params.About)
+                    .ToDictionary();
+            }
+
+            return PostAsync<AccountSaveInterests>("saveInterestsInfo", parameters, cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -237,11 +253,21 @@ namespace OpenVkNetApi.Methods
         /// <returns>An integer representing the API's success code (usually 1 on success).</returns>
         public Task<int> SetSilenceModeAsync(string token, int time = 0, long peerId = 0, int sound = 0, CancellationToken cancellationToken = default)
         {
+            return SetSilenceModeAsync(token, time, peerId, sound, null, null, cancellationToken);
+        }
+
+        /// <summary>Sets silence mode and controls push notifications for mentions.</summary>
+        public Task<int> SetSilenceModeAsync(
+            string token, int time, long peerId, int sound, int? disabledMentions, int? disabledMassMentions,
+            CancellationToken cancellationToken = default)
+        {
             var parameters = new RequestParams()
                 .Add("token", token)
                 .Add("time", time)
                 .Add("peer_id", peerId)
                 .Add("sound", sound)
+                .Add("disabled_mentions", disabledMentions)
+                .Add("disabled_mass_mentions", disabledMassMentions)
                 .ToDictionary();
 
             return PostAsync<int>("setSilenceMode", parameters, cancellationToken);
@@ -297,13 +323,17 @@ namespace OpenVkNetApi.Methods
         /// <param name="fields">User profile fields to return.</param>
         /// <param name="cancellationToken">A cancellation token for the operation.</param>
         /// <returns>A <see cref="Collection{User}"/> containing profile items.</returns>
-        public Task<Collection<Models.Users.User>> GetMultiAsync(UserFields fields = UserFields.None, CancellationToken cancellationToken = default)
+        public async Task<Collection<Models.Users.User>> GetMultiAsync(UserFields fields = UserFields.None, CancellationToken cancellationToken = default)
         {
             var parameters = new RequestParams()
                 .Add("fields", fields)
                 .ToDictionary();
 
-            return GetAsync<Collection<Models.Users.User>>("getMulti", parameters, cancellationToken);
+            var result = await GetAsync<JObject>("getMulti", parameters, cancellationToken).ConfigureAwait(false);
+            if (result["items"] is JObject singleProfile)
+                result["items"] = new JArray(singleProfile);
+
+            return ResponseJson.Convert<Collection<Models.Users.User>>(result);
         }
 
         /// <summary>

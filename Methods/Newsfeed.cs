@@ -1,3 +1,7 @@
+using Newtonsoft.Json.Linq;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenVkNetApi.Models;
@@ -35,6 +39,9 @@ namespace OpenVkNetApi.Methods
         /// <param name="params">Parameters for the request.</param>
         public async Task<NewsfeedCollection<Post>> GetGlobalAsync(NewsfeedGetGlobalParams @params)
         {
+            if (@params?.Rss == true)
+                throw new System.ArgumentException("Use the RSS method to request RSS XML.", nameof(@params));
+
             return await GetAsync<NewsfeedCollection<Post>>("getGlobal", @params);
         }
 
@@ -45,7 +52,29 @@ namespace OpenVkNetApi.Methods
         /// <param name="params">Parameters for the request.</param>
         public async Task<NewsfeedCollection<Post>> GetRecommendedAsync(NewsfeedGetGlobalParams @params)
         {
+            if (@params?.Rss == true)
+                throw new System.ArgumentException("Use the RSS method to request RSS XML.", nameof(@params));
+
             return await GetAsync<NewsfeedCollection<Post>>("getRecommended", @params);
+        }
+
+        /// <summary>Returns the global feed as RSS XML.</summary>
+        public Task<string> GetGlobalRssAsync(NewsfeedGetGlobalParams parameters = null, CancellationToken ct = default)
+        {
+            return GetRssAsync("newsfeed.getGlobal", parameters, ct);
+        }
+
+        /// <summary>Returns recommended posts as RSS XML.</summary>
+        public Task<string> GetRecommendedRssAsync(NewsfeedGetGlobalParams parameters = null, CancellationToken ct = default)
+        {
+            return GetRssAsync("newsfeed.getRecommended", parameters, ct);
+        }
+
+        private Task<string> GetRssAsync(string method, NewsfeedGetGlobalParams parameters, CancellationToken ct)
+        {
+            var query = RequestParams.FromObject(parameters ?? new NewsfeedGetGlobalParams());
+            query["rss"] = "1";
+            return _api.CallRssAsync(method, query, ct);
         }
 
         /// <summary>
@@ -133,6 +162,43 @@ namespace OpenVkNetApi.Methods
         public async Task<Collection<string>> GetListsAsync(CancellationToken ct = default)
         {
             return await GetAsync<Collection<string>>("getLists", null, ct);
+        }
+
+        /// <summary>Calls the custom list save route. The reference OpenVK implementation returns 1 without saving.</summary>
+        public Task<int> SaveListAsync(string title = null, int? listId = null, bool? noReposts = null,
+            IEnumerable<long> sourceIds = null, CancellationToken ct = default)
+        {
+            var parameters = new Dictionary<string, string>();
+            if (title != null)
+                parameters.Add("title", title);
+            if (sourceIds != null)
+                parameters.Add("source_ids", string.Join(",", sourceIds.Select(id => id.ToString(CultureInfo.InvariantCulture))));
+            if (listId.HasValue)
+                parameters.Add("list_id", listId.Value.ToString(CultureInfo.InvariantCulture));
+            if (noReposts.HasValue)
+                parameters.Add("no_reposts", noReposts.Value ? "1" : "0");
+
+            return PostAsync<int>("saveList", parameters, ct);
+        }
+
+        /// <summary>Calls the custom list deletion route. The reference OpenVK implementation returns 1 without deleting.</summary>
+        public Task<int> DeleteListAsync(int listId, CancellationToken ct = default)
+        {
+            return PostAsync<int>("deleteList", new RequestParams().Add("list_id", listId).ToDictionary(), ct);
+        }
+
+        /// <summary>Calls the list subscription route. The reference OpenVK implementation returns 1 without changing the subscription.</summary>
+        public Task<int> ToggleListSubscriptionAsync(int listId, int? groupId = null, bool add = true, CancellationToken ct = default)
+        {
+            return PostAsync<int>("toggleListSubscription", new RequestParams()
+                .Add("list_id", listId).Add("group_id", groupId).Add("add", add ? 1 : 0).ToDictionary(), ct);
+        }
+
+        /// <summary>Returns custom feed lists. The reference OpenVK implementation returns an empty collection.</summary>
+        public Task<ExtendedCollection<JObject>> GetCustomListsAsync(bool extended = false, CancellationToken ct = default)
+        {
+            return GetAsync<ExtendedCollection<JObject>>("getLists",
+                new RequestParams().Add("extended", extended ? 1 : 0).ToDictionary(), ct);
         }
     }
 }

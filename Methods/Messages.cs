@@ -8,6 +8,7 @@ using OpenVkNetApi.Models.Photos;
 using OpenVkNetApi.Models.RequestParameters.Messages;
 using OpenVkNetApi.Models.Users;
 using OpenVkNetApi.Utils;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -48,15 +49,36 @@ namespace OpenVkNetApi.Methods
         /// <param name="extended">True to return extended information.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>A <see cref="Collection{Message}"/> of message objects.</returns>
-        public async Task<Collection<Message>> GetByIdAsync(string messageIds, int previewLength = 0, bool extended = false, CancellationToken ct = default)
+        public Task<Collection<Message>> GetByIdAsync(string messageIds, int previewLength = 0, bool extended = false, CancellationToken ct = default)
         {
-            var parameters = new RequestParams()
+            return GetByIdAsync(messageIds, previewLength, extended, null, ct);
+        }
+
+        /// <summary>Returns messages with the requested profile fields.</summary>
+        public async Task<Collection<Message>> GetByIdAsync(string messageIds, int previewLength, bool extended, string fields, CancellationToken ct = default)
+        {
+            return await GetAsync<Collection<Message>>("getById",
+                BuildGetByIdParameters(messageIds, previewLength, extended).Add("fields", fields).ToDictionary(), ct);
+        }
+
+        /// <summary>Returns messages and related profiles with the requested user fields.</summary>
+        /// <param name="messageIds">A comma-separated list of message IDs.</param>
+        /// <param name="fields">Additional fields for the related user profiles.</param>
+        /// <param name="previewLength">Maximum message preview length.</param>
+        /// <param name="ct">A cancellation token for the request.</param>
+        public Task<ExtendedCollection<Message>> GetByIdWithFieldsAsync(string messageIds, UserFields fields = UserFields.None,
+            int previewLength = 0, CancellationToken ct = default)
+        {
+            return GetAsync<ExtendedCollection<Message>>("getById",
+                BuildGetByIdParameters(messageIds, previewLength, true).Add("fields", fields).ToDictionary(), ct);
+        }
+
+        private static RequestParams BuildGetByIdParameters(string messageIds, int previewLength, bool extended)
+        {
+            return new RequestParams()
                 .Add("message_ids", messageIds)
                 .Add("preview_length", previewLength)
-                .Add("extended", extended ? 1 : 0)
-                .ToDictionary();
-
-            return await GetAsync<Collection<Message>>("getById", parameters, ct);
+                .Add("extended", extended ? 1 : 0);
         }
 
         /// <summary>
@@ -69,7 +91,15 @@ namespace OpenVkNetApi.Methods
         /// <returns>A <see cref="Collection{Message}"/> of message objects.</returns>
         public async Task<Collection<Message>> GetByIdAsync(IEnumerable<long> messageIds, int previewLength = 0, bool extended = false, CancellationToken ct = default)
         {
-            return await GetByIdAsync(messageIds != null ? string.Join(",", messageIds) : "", previewLength, extended, ct);
+            return await GetByIdAsync(FormatIds(messageIds), previewLength, extended, ct);
+        }
+
+        private static string FormatIds(IEnumerable<long> ids)
+        {
+            if (ids == null)
+                return string.Empty;
+
+            return string.Join(",", ids.Select(id => id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         }
 
         /// <summary>
@@ -82,10 +112,55 @@ namespace OpenVkNetApi.Methods
         {
             var result = await PostAsync<JToken>("send", @params, ct);
 
-            if (result.Type == JTokenType.Array)
-                return result.ToObject<List<long>>();
+            if (result is JArray array)
+            {
+                var ids = new List<long>(array.Count);
+                foreach (var item in array)
+                {
+                    if (item is JObject peerOutcome)
+                    {
+                        var messageId = ResponseJson.TryGetLong(peerOutcome["message_id"]);
+                        if (messageId.HasValue)
+                            ids.Add(messageId.Value);
+                    }
+                    else
+                    {
+                        var messageId = ResponseJson.TryGetLong(item);
+                        if (messageId.HasValue)
+                            ids.Add(messageId.Value);
+                    }
+                }
+                return ids;
+            }
 
-            return new List<long> { result.ToObject<long>() };
+            return new List<long> { ResponseJson.Convert<long>(result) };
+        }
+
+        /// <summary>
+        /// Sends a message to up to 25 peers and returns the result or error for each recipient.
+        /// </summary>
+        /// <param name="peerIds">The recipient peer IDs.</param>
+        /// <param name="parameters">The message and its options. The peer IDs determine the recipients.</param>
+        /// <param name="ct">A cancellation token for the request.</param>
+        public Task<List<MessageSendPeerResult>> SendToPeersAsync(IEnumerable<long> peerIds, MessagesSendParams parameters,
+            CancellationToken ct = default)
+        {
+            if (peerIds == null)
+                throw new ArgumentNullException(nameof(peerIds));
+            if (parameters == null)
+                throw new ArgumentNullException(nameof(parameters));
+
+            var recipients = peerIds.Take(26).ToList();
+            if (recipients.Count == 0 || recipients.Count > 25 || recipients.Contains(0))
+                throw new ArgumentException("Specify between 1 and 25 nonzero peer IDs.", nameof(peerIds));
+
+            var requestParameters = RequestParams.FromObject(parameters);
+            requestParameters.Remove("peer_id");
+            requestParameters.Remove("user_id");
+            requestParameters.Remove("chat_id");
+            requestParameters.Remove("domain");
+            requestParameters["peer_ids"] = FormatIds(recipients);
+            return PostAsync<List<MessageSendPeerResult>>("send", requestParameters, ct);
         }
 
         /// <summary>
@@ -95,13 +170,26 @@ namespace OpenVkNetApi.Methods
         /// <param name="spam">True to mark the messages as spam.</param>
         /// <param name="deleteForAll">True to delete the messages for all recipients.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
-        /// <returns>A <see cref="Dictionary<string, int>"/> object with the results of the deletion.</returns>
-        public async Task<Dictionary<string, int>> DeleteAsync(string messageIds, bool spam = false, bool deleteForAll = false, CancellationToken ct = default)
+        /// <returns>A <c>Dictionary&lt;string, int&gt;</c> object with the results of the deletion.</returns>
+        public Task<Dictionary<string, int>> DeleteAsync(string messageIds, bool spam = false, bool deleteForAll = false, CancellationToken ct = default)
+        {
+            return DeleteAsync(messageIds, spam, deleteForAll, null, null, null, null, null, ct);
+        }
+
+        /// <summary>Deletes messages in the specified conversation or community.</summary>
+        public async Task<Dictionary<string, int>> DeleteAsync(
+            string messageIds, bool spam, bool deleteForAll, long? peerId, long? chatId, long? groupId,
+            string domain, long? userId, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("message_ids", messageIds)
                 .Add("spam", spam ? 1 : 0)
                 .Add("delete_for_all", deleteForAll ? 1 : 0)
+                .Add("peer_id", peerId)
+                .Add("chat_id", chatId)
+                .Add("group_id", groupId)
+                .Add("domain", domain)
+                .Add("user_id", userId)
                 .ToDictionary();
             return await PostAsync<Dictionary<string, int>>("delete", parameters, ct);
         }
@@ -113,10 +201,10 @@ namespace OpenVkNetApi.Methods
         /// <param name="spam">True to mark the messages as spam.</param>
         /// <param name="deleteForAll">True to delete the messages for all recipients.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
-        /// <returns>A <see cref="Dictionary<string, int>"/> object with the results of the deletion.</returns>
+        /// <returns>A <c>Dictionary&lt;string, int&gt;</c> object with the results of the deletion.</returns>
         public async Task<Dictionary<string, int>> DeleteAsync(IEnumerable<long> messageIds, bool spam = false, bool deleteForAll = false, CancellationToken ct = default)
         {
-            return await DeleteAsync(messageIds != null ? string.Join(",", messageIds) : "", spam, deleteForAll, ct);
+            return await DeleteAsync(FormatIds(messageIds), spam, deleteForAll, ct);
         }
 
         /// <summary>
@@ -125,10 +213,20 @@ namespace OpenVkNetApi.Methods
         /// <param name="messageId">The ID of the message to restore.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>An integer representing the API's success code (usually <c>1</c> on success).</returns>
-        public async Task<int> RestoreAsync(long messageId, CancellationToken ct = default)
+        public Task<int> RestoreAsync(long messageId, CancellationToken ct = default)
+        {
+            return RestoreAsync(messageId, null, null, null, null, ct);
+        }
+
+        /// <summary>Restores a message in the specified conversation or community.</summary>
+        public async Task<int> RestoreAsync(long messageId, long? peerId, long? groupId, string domain, long? userId, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("message_id", messageId)
+                .Add("peer_id", peerId)
+                .Add("group_id", groupId)
+                .Add("domain", domain)
+                .Add("user_id", userId)
                 .ToDictionary();
 
             return await PostAsync<int>("restore", parameters, ct);
@@ -139,7 +237,7 @@ namespace OpenVkNetApi.Methods
         /// </summary>
         /// <param name="params">Parameters for the request.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
-        /// <returns>A <see cref="ExtendedCollection<ConversationAndMessage>"/> object containing conversations.</returns>
+        /// <returns>A <see cref="ExtendedCollection{ConversationAndMessage}"/> object containing conversations.</returns>
         public async Task<ExtendedCollection<ConversationAndMessage>> GetConversationsAsync(MessagesGetConversationsParams @params, CancellationToken ct = default)
         {
             return await GetAsync<ExtendedCollection<ConversationAndMessage>>("getConversations", @params, ct);
@@ -153,12 +251,19 @@ namespace OpenVkNetApi.Methods
         /// <param name="fields">A list of additional profile fields to return.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>An <see cref="ExtendedCollection{Conversation}"/> containing conversations.</returns>
-        public async Task<ExtendedCollection<Conversation>> GetConversationsByIdAsync(string peerIds, bool extended = false, UserFields fields = UserFields.None, CancellationToken ct = default)
+        public Task<ExtendedCollection<Conversation>> GetConversationsByIdAsync(string peerIds, bool extended = false, UserFields fields = UserFields.None, CancellationToken ct = default)
+        {
+            return GetConversationsByIdAsync(peerIds, extended, fields, null, ct);
+        }
+
+        /// <summary>Returns the requested conversations in the context of a community.</summary>
+        public async Task<ExtendedCollection<Conversation>> GetConversationsByIdAsync(string peerIds, bool extended, UserFields fields, long? groupId, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("peer_ids", peerIds)
                 .Add("extended", extended ? 1 : 0)
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
+                .Add("fields", fields)
+                .Add("group_id", groupId)
                 .ToDictionary();
 
             return await GetAsync<ExtendedCollection<Conversation>>("getConversationsById", parameters, ct);
@@ -174,7 +279,7 @@ namespace OpenVkNetApi.Methods
         /// <returns>An <see cref="ExtendedCollection{Conversation}"/> containing conversations.</returns>
         public async Task<ExtendedCollection<Conversation>> GetConversationsByIdAsync(IEnumerable<long> peerIds, bool extended = false, UserFields fields = UserFields.None, CancellationToken ct = default)
         {
-            return await GetConversationsByIdAsync(peerIds != null ? string.Join(",", peerIds) : "", extended, fields, ct);
+            return await GetConversationsByIdAsync(FormatIds(peerIds), extended, fields, ct);
         }
 
         /// <summary>
@@ -182,7 +287,7 @@ namespace OpenVkNetApi.Methods
         /// </summary>
         /// <param name="params">Parameters for the request.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
-        /// <returns>A <see cref="ExtendedCollection<Message>"/> object containing messages.</returns>
+        /// <returns>A <see cref="ExtendedCollection{Message}"/> object containing messages.</returns>
         public async Task<ExtendedCollection<Message>> GetHistoryAsync(MessagesGetHistoryParams @params, CancellationToken ct = default)
         {
             return await GetAsync<ExtendedCollection<Message>>("getHistory", @params, ct);
@@ -207,12 +312,19 @@ namespace OpenVkNetApi.Methods
         /// <param name="groupId">The group ID (if for a community).</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>A <see cref="LongPollServerInfo"/> object with connection data.</returns>
-        public async Task<LongPollServerInfo> GetLongPollServerAsync(int needPts = 1, int lpVersion = 3, long? groupId = null, CancellationToken ct = default)
+        public Task<LongPollServerInfo> GetLongPollServerAsync(int needPts = 1, int lpVersion = 3, long? groupId = null, CancellationToken ct = default)
+        {
+            return GetLongPollServerAsync(needPts, lpVersion, groupId, null, ct);
+        }
+
+        /// <summary>Returns Long Poll connection information with the requested SSL flag.</summary>
+        public async Task<LongPollServerInfo> GetLongPollServerAsync(int needPts, int lpVersion, long? groupId, int? useSsl, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("need_pts", needPts)
                 .Add("lp_version", lpVersion)
                 .Add("group_id", groupId)
+                .Add("use_ssl", useSsl)
                 .ToDictionary();
 
             return await PostAsync<LongPollServerInfo>("getLongPollServer", parameters, ct);
@@ -237,12 +349,19 @@ namespace OpenVkNetApi.Methods
         /// <param name="peerId">The ID of the peer conversation.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>An integer representing the API's success code (usually 1 on success).</returns>
-        public async Task<int> SetActivityAsync(long userId = 0, string type = "typing", long peerId = 0, CancellationToken ct = default)
+        public Task<int> SetActivityAsync(long userId = 0, string type = "typing", long peerId = 0, CancellationToken ct = default)
+        {
+            return SetActivityAsync(userId, type, peerId, null, ct);
+        }
+
+        /// <summary>Sets typing activity in the context of a community.</summary>
+        public async Task<int> SetActivityAsync(long userId, string type, long peerId, long? groupId, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("user_id", userId != 0 ? userId : (long?)null)
                 .Add("type", type)
                 .Add("peer_id", peerId != 0 ? peerId : (long?)null)
+                .Add("group_id", groupId)
                 .ToDictionary();
 
             return await PostAsync<int>("setActivity", parameters, ct);
@@ -260,7 +379,7 @@ namespace OpenVkNetApi.Methods
         {
             var parameters = new RequestParams()
                 .Add("title", title)
-                .Add("user_ids", userIds != null ? string.Join(",", userIds) : null)
+                .Add("user_ids", userIds)
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
                 .ToDictionary();
 
@@ -276,13 +395,20 @@ namespace OpenVkNetApi.Methods
         /// <param name="groupId">The group ID.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>A <see cref="Chat"/> object.</returns>
-        public async Task<Chat> GetChatAsync(long chatId, bool extended = false, UserFields fields = UserFields.None, long groupId = 0, CancellationToken ct = default)
+        public Task<Chat> GetChatAsync(long chatId, bool extended = false, UserFields fields = UserFields.None, long groupId = 0, CancellationToken ct = default)
+        {
+            return GetChatAsync(chatId, extended, fields, groupId, null, ct);
+        }
+
+        /// <summary>Returns chat information with the requested grammatical case for names.</summary>
+        public async Task<Chat> GetChatAsync(long chatId, bool extended, UserFields fields, long groupId, string nameCase, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("chat_id", chatId)
                 .Add("extended", extended ? 1 : 0)
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
+                .Add("fields", fields)
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
+                .Add("name_case", nameCase)
                 .ToDictionary();
 
             return await GetAsync<Chat>("getChat", parameters, ct);
@@ -300,9 +426,9 @@ namespace OpenVkNetApi.Methods
         public async Task<List<Chat>> GetChatAsync(IEnumerable<long> chatIds, bool extended = false, UserFields fields = UserFields.None, long groupId = 0, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
-                .Add("chat_ids", chatIds != null ? string.Join(",", chatIds) : "")
+                .Add("chat_ids", chatIds)
                 .Add("extended", extended ? 1 : 0)
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
+                .Add("fields", fields)
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
                 .ToDictionary();
 
@@ -322,12 +448,16 @@ namespace OpenVkNetApi.Methods
         {
             var parameters = new RequestParams()
                 .Add("chat_id", chatId)
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
+                .Add("fields", fields)
                 .Add("name_case", nameCase)
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
                 .ToDictionary();
 
-            return await GetAsync<List<User>>("getChatUsers", parameters, ct);
+            var result = await GetAsync<JToken>("getChatUsers", parameters, ct);
+            if (result is JArray array)
+                ResponseJson.NormalizeEntityIdArray(array);
+
+            return ResponseJson.Convert<List<User>>(result);
         }
 
         /// <summary>
@@ -418,7 +548,6 @@ namespace OpenVkNetApi.Methods
         {
             var parameters = new RequestParams()
                 .Add("chat_id", chatId)
-                .Add("deleteChatPhoto", 1)
                 .ToDictionary();
 
             return await PostAsync<ChatPhotoResult>("deleteChatPhoto", parameters, ct);
@@ -433,13 +562,23 @@ namespace OpenVkNetApi.Methods
         /// <param name="groupId">The group ID.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>The invite link URL string.</returns>
-        public async Task<string> GetInviteLinkAsync(long peerId = 0, long chatId = 0, bool reset = false, long groupId = 0, CancellationToken ct = default)
+        public Task<string> GetInviteLinkAsync(long peerId = 0, long chatId = 0, bool reset = false, long groupId = 0, CancellationToken ct = default)
+        {
+            return GetInviteLinkAsync(peerId, chatId, reset, groupId, null, null, ct);
+        }
+
+        /// <summary>Returns a chat invitation link with history or topic options.</summary>
+        public async Task<string> GetInviteLinkAsync(
+            long peerId, long chatId, bool reset, long groupId, int? canSeeHistory, int? forTopic,
+            CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("peer_id", peerId != 0 ? peerId : (long?)null)
                 .Add("chat_id", chatId != 0 ? chatId : (long?)null)
                 .Add("reset", reset ? 1 : 0)
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
+                .Add("can_see_history", canSeeHistory)
+                .Add("for_topic", forTopic)
                 .ToDictionary();
 
             var res = await GetAsync<JObject>("getInviteLink", parameters, ct);
@@ -455,12 +594,19 @@ namespace OpenVkNetApi.Methods
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>A <see cref="ChatPreviewDetails"/> containing chat preview data.</returns>
         [AllowAnonymous]
-        public async Task<ChatPreviewDetails> GetChatPreviewAsync(string link, UserFields fields = UserFields.None, long groupId = 0, CancellationToken ct = default)
+        public Task<ChatPreviewDetails> GetChatPreviewAsync(string link, UserFields fields = UserFields.None, long groupId = 0, CancellationToken ct = default)
+        {
+            return GetChatPreviewAsync(link, fields, groupId, null, ct);
+        }
+
+        /// <summary>Previews a chat invitation with the supplied action.</summary>
+        public async Task<ChatPreviewDetails> GetChatPreviewAsync(string link, UserFields fields, long groupId, string act, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("link", link)
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
+                .Add("fields", fields)
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
+                .Add("act", act)
                 .ToDictionary();
 
             return await GetAsync<ChatPreviewDetails>("getChatPreview", parameters, ct);
@@ -473,15 +619,22 @@ namespace OpenVkNetApi.Methods
         /// <param name="groupId">The group ID.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>The ID of the joined chat.</returns>
-        public async Task<long> JoinChatByInviteLinkAsync(string link, long groupId = 0, CancellationToken ct = default)
+        public Task<long> JoinChatByInviteLinkAsync(string link, long groupId = 0, CancellationToken ct = default)
+        {
+            return JoinChatByInviteLinkAsync(link, groupId, null, ct);
+        }
+
+        /// <summary>Joins a chat by invitation with the supplied action.</summary>
+        public async Task<long> JoinChatByInviteLinkAsync(string link, long groupId, string act, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("link", link)
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
+                .Add("act", act)
                 .ToDictionary();
 
             var res = await PostAsync<JObject>("joinChatByInviteLink", parameters, ct);
-            return res?["chat_id"]?.Value<long>() ?? 0;
+            return ResponseJson.TryGetLong(res?["chat_id"]) ?? 0;
         }
 
         /// <summary>
@@ -499,10 +652,14 @@ namespace OpenVkNetApi.Methods
                 .ToDictionary();
 
             var res = await PostAsync<JToken>("joinChatByTopic", parameters, ct);
-            if (res is JObject obj && obj["chat_id"] != null)
-                return obj["chat_id"].Value<long>();
+            if (res is JObject obj)
+            {
+                var chatId = ResponseJson.TryGetLong(obj["chat_id"]);
+                if (chatId.HasValue)
+                    return chatId.Value;
+            }
 
-            return res?.Value<long>() ?? 1;
+            return ResponseJson.TryGetLong(res) ?? 1;
         }
 
         /// <summary>
@@ -563,7 +720,7 @@ namespace OpenVkNetApi.Methods
                 .Add("peer_id", peerId != 0 ? peerId : (long?)null)
                 .Add("chat_id", chatId != 0 ? chatId : (long?)null)
                 .Add("extended", extended ? 1 : 0)
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
+                .Add("fields", fields)
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
                 .ToDictionary();
 
@@ -578,12 +735,24 @@ namespace OpenVkNetApi.Methods
         /// <param name="conversationMessageId">The conversation-specific message ID (cmid).</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>The pinned <see cref="Message"/> object.</returns>
-        public async Task<Message> PinAsync(long peerId, long messageId = 0, long conversationMessageId = 0, CancellationToken ct = default)
+        public Task<Message> PinAsync(long peerId, long messageId = 0, long conversationMessageId = 0, CancellationToken ct = default)
+        {
+            return PinAsync(peerId, messageId, conversationMessageId, null, null, null, null, ct);
+        }
+
+        /// <summary>Pins a message with additional conversation and community selectors.</summary>
+        public async Task<Message> PinAsync(
+            long peerId, long messageId, long conversationMessageId, long? cmid, string domain, long? userId,
+            long? groupId, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("peer_id", peerId)
                 .Add("message_id", messageId != 0 ? messageId : (long?)null)
                 .Add("conversation_message_id", conversationMessageId != 0 ? conversationMessageId : (long?)null)
+                .Add("cmid", cmid)
+                .Add("domain", domain)
+                .Add("user_id", userId)
+                .Add("group_id", groupId)
                 .ToDictionary();
 
             return await PostAsync<Message>("pin", parameters, ct);
@@ -595,10 +764,19 @@ namespace OpenVkNetApi.Methods
         /// <param name="peerId">The peer ID of the conversation.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>An integer representing the API's success code (usually 1 on success).</returns>
-        public async Task<int> UnpinAsync(long peerId, CancellationToken ct = default)
+        public Task<int> UnpinAsync(long peerId, CancellationToken ct = default)
+        {
+            return UnpinAsync(peerId, null, null, null, ct);
+        }
+
+        /// <summary>Unpins a message with additional conversation and community selectors.</summary>
+        public async Task<int> UnpinAsync(long peerId, string domain, long? userId, long? groupId, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("peer_id", peerId)
+                .Add("domain", domain)
+                .Add("user_id", userId)
+                .Add("group_id", groupId)
                 .ToDictionary();
 
             return await PostAsync<int>("unpin", parameters, ct);
@@ -614,14 +792,25 @@ namespace OpenVkNetApi.Methods
         /// <param name="groupId">The group ID.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>An integer representing the API's success code (usually 1 on success).</returns>
-        public async Task<int> MarkAsReadAsync(IEnumerable<long> messageIds = null, long peerId = 0, long startMessageId = 0, bool markConversationAsRead = false, long groupId = 0, CancellationToken ct = default)
+        public Task<int> MarkAsReadAsync(IEnumerable<long> messageIds = null, long peerId = 0, long startMessageId = 0, bool markConversationAsRead = false, long groupId = 0, CancellationToken ct = default)
+        {
+            return MarkAsReadAsync(messageIds, peerId, startMessageId, markConversationAsRead, groupId, null, null, null, ct);
+        }
+
+        /// <summary>Marks messages as read for a conversation selected by user, chat or domain.</summary>
+        public async Task<int> MarkAsReadAsync(
+            IEnumerable<long> messageIds, long peerId, long startMessageId, bool markConversationAsRead,
+            long groupId, long? userId, long? chatId, string domain, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
-                .Add("message_ids", messageIds != null ? string.Join(",", messageIds) : null)
+                .Add("message_ids", messageIds)
                 .Add("peer_id", peerId != 0 ? peerId : (long?)null)
                 .Add("start_message_id", startMessageId != 0 ? startMessageId : (long?)null)
                 .Add("mark_conversation_as_read", markConversationAsRead ? 1 : 0)
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
+                .Add("user_id", userId)
+                .Add("chat_id", chatId)
+                .Add("domain", domain)
                 .ToDictionary();
 
             return await PostAsync<int>("markAsRead", parameters, ct);
@@ -634,11 +823,26 @@ namespace OpenVkNetApi.Methods
         /// <param name="important">True to mark as important, false to unmark.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>A list of message IDs that were marked.</returns>
-        public async Task<List<long>> MarkAsImportantAsync(IEnumerable<long> messageIds, bool important = true, CancellationToken ct = default)
+        public Task<List<long>> MarkAsImportantAsync(IEnumerable<long> messageIds, bool important = true, CancellationToken ct = default)
+        {
+            return MarkAsImportantAsync(messageIds, important, null, null, null, null, null, null, null, ct);
+        }
+
+        /// <summary>Marks messages selected by global or conversation-local IDs as important.</summary>
+        public async Task<List<long>> MarkAsImportantAsync(
+            IEnumerable<long> messageIds, bool important, string cmids, string conversationMessageIds, long? peerId,
+            long? groupId, long? userId, long? chatId, string domain, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
-                .Add("message_ids", messageIds != null ? string.Join(",", messageIds) : "")
+                .Add("message_ids", messageIds)
                 .Add("important", important ? 1 : 0)
+                .Add("cmids", cmids)
+                .Add("conversation_message_ids", conversationMessageIds)
+                .Add("peer_id", peerId)
+                .Add("group_id", groupId)
+                .Add("user_id", userId)
+                .Add("chat_id", chatId)
+                .Add("domain", domain)
                 .ToDictionary();
 
             return await PostAsync<List<long>>("markAsImportant", parameters, ct);
@@ -655,7 +859,15 @@ namespace OpenVkNetApi.Methods
         /// <param name="fields">Profile fields to return.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>An <see cref="ExtendedCollection{Message}"/> containing important messages.</returns>
-        public async Task<ExtendedCollection<Message>> GetImportantMessagesAsync(int count = 20, int offset = 0, long startMessageId = 0, int previewLength = 0, bool extended = false, UserFields fields = UserFields.None, CancellationToken ct = default)
+        public Task<ExtendedCollection<Message>> GetImportantMessagesAsync(int count = 20, int offset = 0, long startMessageId = 0, int previewLength = 0, bool extended = false, UserFields fields = UserFields.None, CancellationToken ct = default)
+        {
+            return GetImportantMessagesAsync(count, offset, startMessageId, previewLength, extended, fields, null, ct);
+        }
+
+        /// <summary>Returns important messages in the context of a community.</summary>
+        public async Task<ExtendedCollection<Message>> GetImportantMessagesAsync(
+            int count, int offset, long startMessageId, int previewLength, bool extended, UserFields fields,
+            long? groupId, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("count", count)
@@ -663,10 +875,27 @@ namespace OpenVkNetApi.Methods
                 .Add("start_message_id", startMessageId != 0 ? startMessageId : (long?)null)
                 .Add("preview_length", previewLength)
                 .Add("extended", extended ? 1 : 0)
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
+                .Add("fields", fields)
+                .Add("group_id", groupId)
                 .ToDictionary();
 
-            return await GetAsync<ExtendedCollection<Message>>("getImportantMessages", parameters, ct);
+            var raw = await GetAsync<JObject>("getImportantMessages", parameters, ct);
+            if (raw == null)
+                return new ExtendedCollection<Message> { Items = new List<Message>() };
+
+            if (raw["messages"] is JObject nestedMessages)
+            {
+                var messagesCollection = ResponseJson.Convert<Collection<Message>>(nestedMessages);
+                return new ExtendedCollection<Message>
+                {
+                    Count = messagesCollection?.Count ?? 0,
+                    Items = messagesCollection?.Items ?? new List<Message>(),
+                    Profiles = raw["profiles"] is JArray profiles ? ResponseJson.Convert<List<User>>(profiles) : null,
+                    Groups = raw["groups"] is JArray groups ? ResponseJson.Convert<List<Group>>(groups) : null
+                };
+            }
+
+            return ResponseJson.Convert<ExtendedCollection<Message>>(raw);
         }
 
         /// <summary>
@@ -683,9 +912,9 @@ namespace OpenVkNetApi.Methods
         {
             var parameters = new RequestParams()
                 .Add("peer_id", peerId)
-                .Add("conversation_message_ids", conversationMessageIds != null ? string.Join(",", conversationMessageIds) : "")
+                .Add("conversation_message_ids", conversationMessageIds)
                 .Add("extended", extended ? 1 : 0)
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
+                .Add("fields", fields)
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
                 .ToDictionary();
 
@@ -700,15 +929,29 @@ namespace OpenVkNetApi.Methods
         /// <param name="groupId">The group ID.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>The nearest <see cref="Message"/> object.</returns>
-        public async Task<Message> GetNearestMessageForDateAsync(long peerId, long date, long groupId = 0, CancellationToken ct = default)
+        public Task<Message> GetNearestMessageForDateAsync(long peerId, long date, long groupId = 0, CancellationToken ct = default)
+        {
+            return GetNearestMessageForDateAsync(peerId, date, groupId, null, null, ct);
+        }
+
+        /// <summary>Finds the nearest message by date using a user or chat ID.</summary>
+        public async Task<Message> GetNearestMessageForDateAsync(long peerId, long date, long groupId, long? userId, long? chatId, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("peer_id", peerId)
                 .Add("date", date)
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
+                .Add("user_id", userId)
+                .Add("chat_id", chatId)
                 .ToDictionary();
 
-            return await GetAsync<Message>("getNearestMessageForDate", parameters, ct);
+            var envelope = await _api.CallRawAsync("messages.getNearestMessageForDate", parameters, useGet: true, ct: ct);
+            if (envelope.TryGetValue("response", out var response) &&
+                (response.Type == JTokenType.Null || (response is JObject brokerEnvelope &&
+                    brokerEnvelope.Count == 1 && brokerEnvelope["response"]?.Type == JTokenType.Null)))
+                return null;
+
+            return ResponseJson.Convert<Message>(OpenVkApi.GetResponse(envelope));
         }
 
         /// <summary>
@@ -723,7 +966,16 @@ namespace OpenVkNetApi.Methods
         /// <param name="groupId">The group ID.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>An <see cref="ExtendedCollection{HistoryAttachmentItem}"/> containing attachment items and pagination cursor.</returns>
-        public async Task<ExtendedCollection<HistoryAttachmentItem>> GetHistoryAttachmentsAsync(long peerId, string mediaType = "photo", string startFrom = "", int count = 30, bool photoSizes = false, UserFields fields = UserFields.None, long groupId = 0, CancellationToken ct = default)
+        public Task<ExtendedCollection<HistoryAttachmentItem>> GetHistoryAttachmentsAsync(long peerId, string mediaType = "photo", string startFrom = "", int count = 30, bool photoSizes = false, UserFields fields = UserFields.None, long groupId = 0, CancellationToken ct = default)
+        {
+            return GetHistoryAttachmentsAsync(peerId, mediaType, startFrom, count, photoSizes, fields, groupId, null, null, null, null, null, null, ct);
+        }
+
+        /// <summary>Returns conversation attachments with optional forwarding and ordering controls.</summary>
+        public async Task<ExtendedCollection<HistoryAttachmentItem>> GetHistoryAttachmentsAsync(
+            long peerId, string mediaType, string startFrom, int count, bool photoSizes, UserFields fields,
+            long groupId, int? extended, int? preserveOrder, int? maxForwardsLevel, long? userId, long? chatId,
+            string domain, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("peer_id", peerId)
@@ -731,8 +983,14 @@ namespace OpenVkNetApi.Methods
                 .Add("start_from", startFrom)
                 .Add("count", count)
                 .Add("photo_sizes", photoSizes ? 1 : 0)
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
+                .Add("fields", fields)
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
+                .Add("extended", extended)
+                .Add("preserve_order", preserveOrder)
+                .Add("max_forwards_level", maxForwardsLevel)
+                .Add("user_id", userId)
+                .Add("chat_id", chatId)
+                .Add("domain", domain)
                 .ToDictionary();
 
             return await GetAsync<ExtendedCollection<HistoryAttachmentItem>>("getHistoryAttachments", parameters, ct);
@@ -752,7 +1010,16 @@ namespace OpenVkNetApi.Methods
         /// <param name="groupId">The group ID.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>An <see cref="ExtendedCollection{Message}"/> of found messages.</returns>
-        public async Task<ExtendedCollection<Message>> SearchAsync(string query, long peerId = 0, long? date = null, int previewLength = 0, int offset = 0, int count = 20, bool extended = false, UserFields fields = UserFields.None, long groupId = 0, CancellationToken ct = default)
+        public Task<ExtendedCollection<Message>> SearchAsync(string query, long peerId = 0, long? date = null, int previewLength = 0, int offset = 0, int count = 20, bool extended = false, UserFields fields = UserFields.None, long groupId = 0, CancellationToken ct = default)
+        {
+            return SearchAsync(query, peerId, date, previewLength, offset, count, extended, fields, groupId, null, null, null, ct);
+        }
+
+        /// <summary>Searches messages in a conversation selected by peer ID, user, chat or domain.</summary>
+        public async Task<ExtendedCollection<Message>> SearchAsync(
+            string query, long peerId, long? date, int previewLength, int offset, int count, bool extended,
+            UserFields fields, long groupId, string domain, long? userId, long? chatId,
+            CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("q", query)
@@ -762,8 +1029,11 @@ namespace OpenVkNetApi.Methods
                 .Add("offset", offset)
                 .Add("count", count)
                 .Add("extended", extended ? 1 : 0)
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
+                .Add("fields", fields)
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
+                .Add("domain", domain)
+                .Add("user_id", userId)
+                .Add("chat_id", chatId)
                 .ToDictionary();
 
             return await GetAsync<ExtendedCollection<Message>>("search", parameters, ct);
@@ -785,11 +1055,30 @@ namespace OpenVkNetApi.Methods
                 .Add("q", query)
                 .Add("count", count)
                 .Add("extended", extended ? 1 : 0)
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
+                .Add("fields", fields)
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
                 .ToDictionary();
 
-            return await GetAsync<ExtendedCollection<Conversation>>("searchConversations", parameters, ct);
+            var result = await GetAsync<JObject>("searchConversations", parameters, ct).ConfigureAwait(false);
+            if (result["items"] is JArray items)
+            {
+                foreach (var item in items.Children<JObject>().ToList())
+                {
+                    if (item["conversation"] is JObject conversation)
+                        item.Replace(conversation.DeepClone());
+                }
+            }
+
+            foreach (var field in new[] { "profiles", "groups" })
+            {
+                if (result[field] is JArray entities)
+                {
+                    foreach (var id in entities.Where(entity => entity.Type == JTokenType.Integer).ToList())
+                        id.Replace(new JObject { ["id"] = id.DeepClone() });
+                }
+            }
+
+            return ResponseJson.Convert<ExtendedCollection<Conversation>>(result);
         }
 
         /// <summary>
@@ -902,7 +1191,7 @@ namespace OpenVkNetApi.Methods
                 .Add("conversation_message_id", conversationMessageId != 0 ? conversationMessageId : (long?)null)
                 .Add("message_id", messageId != 0 ? messageId : (long?)null)
                 .Add("extended", extended ? 1 : 0)
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
+                .Add("fields", fields)
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
                 .ToDictionary();
 
@@ -945,7 +1234,7 @@ namespace OpenVkNetApi.Methods
                 .ToDictionary();
 
             var res = await GetAsync<JObject>("getUnreadMessages", parameters, ct);
-            return res?["count"]?.Value<int>() ?? res?["messages"]?.Value<int>() ?? 0;
+            return ResponseJson.TryGetInt(res?["count"]) ?? ResponseJson.TryGetInt(res?["messages"]) ?? 0;
         }
 
         /// <summary>
@@ -961,22 +1250,48 @@ namespace OpenVkNetApi.Methods
                 .ToDictionary();
 
             var res = await GetAsync<JObject>("getUnreadConversations", parameters, ct);
-            return res?["count"]?.Value<int>() ?? 0;
+            return ResponseJson.TryGetInt(res?["count"]) ?? 0;
+        }
+
+        /// <summary>Returns the broker's unread conversation data for the specified communities.</summary>
+        public Task<JToken> GetUnreadConversationsAsync(IEnumerable<long> groupIds, long groupId = 0,
+            CancellationToken ct = default)
+        {
+            return GetAsync<JToken>("getUnreadConversations", new RequestParams()
+                .Add("group_id", groupId)
+                .Add("group_ids", groupIds)
+                .ToDictionary(), ct);
         }
 
         /// <summary>
-        /// Returns current user information in the IM service.
+        /// Returns the IM identity as an object, normalizing a numeric broker response to the id field.
         /// </summary>
         /// <param name="groupId">The group ID.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
-        /// <returns>A <see cref="JObject"/> containing user data.</returns>
+        /// <returns>The identity object, which contains the IM identity in the id field.</returns>
         public async Task<JObject> GetMeAsync(long groupId = 0, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("group_id", groupId != 0 ? groupId : (long?)null)
                 .ToDictionary();
 
-            return await GetAsync<JObject>("getMe", parameters, ct);
+            var identity = await GetAsync<JToken>("getMe", parameters, ct);
+            if (identity is JObject existing)
+                return existing;
+            if (identity.Type == JTokenType.Integer)
+                return new JObject { ["id"] = identity };
+
+            throw new OvkApiException(-1, "The server returned an invalid IM identity.");
+        }
+
+        /// <summary>Returns the numeric user or community identity assigned by the IM service.</summary>
+        public async Task<long> GetMeIdAsync(long groupId = 0, CancellationToken ct = default)
+        {
+            var identity = await GetMeAsync(groupId, ct);
+            if (identity["id"]?.Type != JTokenType.Integer)
+                throw new OvkApiException(-1, "The server returned an IM identity without a numeric ID.");
+
+            return identity["id"].Value<long>();
         }
 
         /// <summary>
@@ -1026,7 +1341,7 @@ namespace OpenVkNetApi.Methods
                 .ToDictionary();
 
             var res = await GetAsync<JObject>("isMessagesFromGroupAllowed", parameters, ct);
-            return res?["is_allowed"]?.Value<int>() == 1;
+            return ResponseJson.TryGetInt(res?["is_allowed"]) == 1;
         }
 
         #region Folders
@@ -1044,11 +1359,11 @@ namespace OpenVkNetApi.Methods
             var parameters = new RequestParams()
                 .Add("name", name)
                 .Add("type", type)
-                .Add("included_peer_ids", includedPeerIds != null ? string.Join(",", includedPeerIds) : null)
+                .Add("included_peer_ids", includedPeerIds)
                 .ToDictionary();
 
             var res = await PostAsync<JObject>("createFolder", parameters, ct);
-            return res?["folder_id"]?.Value<int>() ?? 0;
+            return ResponseJson.TryGetInt(res?["folder_id"]) ?? 0;
         }
 
         /// <summary>
@@ -1057,7 +1372,7 @@ namespace OpenVkNetApi.Methods
         public async Task<int> CreateFolderAsync(MessagesCreateFolderParams @params, CancellationToken ct = default)
         {
             var res = await PostAsync<JObject>("createFolder", @params, ct);
-            return res?["folder_id"]?.Value<int>() ?? 0;
+            return ResponseJson.TryGetInt(res?["folder_id"]) ?? 0;
         }
 
         /// <summary>
@@ -1084,13 +1399,15 @@ namespace OpenVkNetApi.Methods
         /// <summary>
         /// Updates a dialog folder.
         /// </summary>
-        public async Task<bool> UpdateFolderAsync(int folderId, string name = null, IEnumerable<long> addPeerIds = null, IEnumerable<long> removePeerIds = null, CancellationToken ct = default)
+        public async Task<bool> UpdateFolderAsync(
+            int folderId, string name = null, IEnumerable<long> addPeerIds = null,
+            IEnumerable<long> removePeerIds = null, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("folder_id", folderId)
                 .Add("name", name)
-                .Add("add_included_peer_ids", addPeerIds != null ? string.Join(",", addPeerIds) : null)
-                .Add("remove_included_peer_ids", removePeerIds != null ? string.Join(",", removePeerIds) : null)
+                .Add("add_included_peer_ids", addPeerIds)
+                .Add("remove_included_peer_ids", removePeerIds)
                 .ToDictionary();
 
             var res = await PostAsync<int>("updateFolder", parameters, ct);
@@ -1150,8 +1467,12 @@ namespace OpenVkNetApi.Methods
                 .Add("fields", fields)
                 .ToDictionary();
 
-            var res = await GetAsync<JObject>("getRecommendedFolders", parameters, ct);
-            return res?["items"]?.ToObject<List<MessageFolder>>() ?? new List<MessageFolder>();
+            var res = await GetAsync<JToken>("getRecommendedFolders", parameters, ct);
+            if (res is JArray)
+                return ResponseJson.Convert<List<MessageFolder>>(res) ?? new List<MessageFolder>();
+            if (res is JObject obj && obj["items"] != null)
+                return ResponseJson.Convert<List<MessageFolder>>(obj["items"]) ?? new List<MessageFolder>();
+            return new List<MessageFolder>();
         }
 
         #endregion
@@ -1267,7 +1588,7 @@ namespace OpenVkNetApi.Methods
                 .ToDictionary();
 
             var res = await GetAsync<JObject>("getDiffContent", parameters, ct);
-            return res?["items"]?.ToObject<List<ConversationDiffInfo>>() ?? new List<ConversationDiffInfo>();
+            return res?["items"] != null ? ResponseJson.Convert<List<ConversationDiffInfo>>(res["items"]) ?? new List<ConversationDiffInfo>() : new List<ConversationDiffInfo>();
         }
 
         #endregion
@@ -1286,10 +1607,19 @@ namespace OpenVkNetApi.Methods
             return await GetAsync<Collection<Group>>("getGroupsForCall", parameters, ct);
         }
 
+        /// <summary>Requests communities available for calls with the selected community fields.</summary>
+        public Task<Collection<Group>> GetGroupsForCallWithFieldsAsync(GroupFields fields, CancellationToken ct = default)
+        {
+            return GetAsync<Collection<Group>>("getGroupsForCall",
+                new RequestParams().Add("fields", fields).ToDictionary(), ct);
+        }
+
         /// <summary>
         /// Returns list of recent calls.
         /// </summary>
-        public async Task<ExtendedCollection<CallItem>> GetRecentCallsAsync(int count = 20, long startMessageId = 0, UserFields fields = UserFields.None, bool extended = false, CancellationToken ct = default)
+        public async Task<ExtendedCollection<CallItem>> GetRecentCallsAsync(
+            int count = 20, long startMessageId = 0, UserFields fields = UserFields.None, bool extended = false,
+            CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("count", count)
@@ -1304,7 +1634,9 @@ namespace OpenVkNetApi.Methods
         /// <summary>
         /// Returns list of scheduled calls.
         /// </summary>
-        public async Task<ExtendedCollection<CallItem>> GetScheduledCallsAsync(int count = 20, string startFrom = "", UserFields fields = UserFields.None, bool extended = false, CancellationToken ct = default)
+        public async Task<ExtendedCollection<CallItem>> GetScheduledCallsAsync(
+            int count = 20, string startFrom = "", UserFields fields = UserFields.None, bool extended = false,
+            CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("count", count)
@@ -1352,7 +1684,9 @@ namespace OpenVkNetApi.Methods
         /// <summary>
         /// Searches dialogs matching the specified query.
         /// </summary>
-        public async Task<List<ConversationAndMessage>> SearchDialogsAsync(string query, int limit = 20, UserFields fields = UserFields.None, long groupId = 0, CancellationToken ct = default)
+        public async Task<List<ConversationAndMessage>> SearchDialogsAsync(
+            string query, int limit = 20, UserFields fields = UserFields.None, long groupId = 0,
+            CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("q", query)
@@ -1367,7 +1701,9 @@ namespace OpenVkNetApi.Methods
         /// <summary>
         /// Deletes all messages in a dialog (legacy alias for deleteConversation).
         /// </summary>
-        public async Task<bool> DeleteDialogAsync(long peerId = 0, long userId = 0, int offset = 0, int count = 0, long groupId = 0, long chatId = 0, CancellationToken ct = default)
+        public async Task<bool> DeleteDialogAsync(
+            long peerId = 0, long userId = 0, int offset = 0, int count = 0, long groupId = 0, long chatId = 0,
+            CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("peer_id", peerId != 0 ? peerId : (long?)null)
@@ -1383,5 +1719,21 @@ namespace OpenVkNetApi.Methods
         }
 
         #endregion
+
+        /// <summary>Returns the current user's editable groups for community messaging.</summary>
+        public Task<Collection<Group>> GetEditableGroupsAsync(
+            GroupFields fields = GroupFields.None, int offset = 0, int count = 100, CancellationToken ct = default)
+        {
+            return GetAsync<Collection<Group>>("getEditableGroups", new RequestParams()
+                .Add("fields", fields).Add("offset", offset).Add("count", count).ToDictionary(), ct);
+        }
+
+        /// <summary>Returns the current user's managed groups for community messaging.</summary>
+        public Task<Collection<Group>> GetManagedGroupsAsync(
+            GroupFields fields = GroupFields.None, int offset = 0, int count = 100, CancellationToken ct = default)
+        {
+            return GetAsync<Collection<Group>>("getManagedGroups", new RequestParams()
+                .Add("fields", fields).Add("offset", offset).Add("count", count).ToDictionary(), ct);
+        }
     }
 }

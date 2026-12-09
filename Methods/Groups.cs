@@ -223,5 +223,21 @@ namespace OpenVkNetApi.Methods
 
             return await GetAsync<Collection<User>>("getBanned", parameters, ct);
         }
+
+        /// <summary>Returns groups that the current user can administer and use for messages.</summary>
+        public Task<Collection<Group>> GetConversationsGroupsAsync(
+            GroupFields fields = GroupFields.None, int offset = 0, int count = 100, CancellationToken ct = default)
+        {
+            return GetAsync<Collection<Group>>("getConversationsGroups", new RequestParams()
+                .Add("fields", fields).Add("offset", offset).Add("count", count).ToDictionary(), ct);
+        }
+
+        /// <summary>Returns users who have requested to join a closed group.</summary>
+        public Task<Collection<User>> GetRequestsAsync(
+            int groupId, int offset = 0, int count = 10, UserFields fields = UserFields.None, CancellationToken ct = default)
+        {
+            return GetAsync<Collection<User>>("getRequests", new RequestParams()
+                .Add("group_id", groupId).Add("offset", offset).Add("count", count).Add("fields", fields).ToDictionary(), ct);
+        }
     }
 }

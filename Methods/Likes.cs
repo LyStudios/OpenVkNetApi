@@ -77,8 +77,9 @@ namespace OpenVkNetApi.Methods
         /// <returns>A <see cref="Collection{Int32}"/> of user IDs.</returns>
         public async Task<Collection<int>> GetListAsync(LikesGetListParams @params, CancellationToken ct = default)
         {
-            @params.Extended = false;
-            return await GetAsync<Collection<int>>("getList", @params, ct);
+            var parameters = RequestParams.FromObject(@params);
+            parameters["extended"] = "0";
+            return await GetAsync<Collection<int>>("getList", parameters, ct);
         }
 
         /// <summary>
@@ -89,8 +90,9 @@ namespace OpenVkNetApi.Methods
         /// <returns>A <see cref="Collection{User}"/> of user objects.</returns>
         public async Task<Collection<User>> GetListExtendedAsync(LikesGetListParams @params, CancellationToken ct = default)
         {
-            @params.Extended = true;
-            return await GetAsync<Collection<User>>("getList", @params, ct);
+            var parameters = RequestParams.FromObject(@params);
+            parameters["extended"] = "1";
+            return await GetAsync<Collection<User>>("getList", parameters, ct);
         }
     }
 }

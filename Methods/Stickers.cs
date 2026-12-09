@@ -141,16 +141,29 @@ namespace OpenVkNetApi.Methods
         /// <summary>
         /// Returns keyword-to-sticker mappings.
         /// </summary>
-        public async Task<StickersKeywords> GetStickersKeywordsAsync(
+        public Task<StickersKeywords> GetStickersKeywordsAsync(
             bool aliases = true,
             bool allProducts = true,
             bool needCollections = false,
             CancellationToken ct = default)
         {
+            return GetStickersKeywordsAsync(aliases, allProducts, needCollections, null, null, null, null, null, ct);
+        }
+
+        /// <summary>Returns keyword mappings with the sticker data and cache options supplied by the caller.</summary>
+        public async Task<StickersKeywords> GetStickersKeywordsAsync(
+            bool aliases, bool allProducts, bool needCollections, int? needStickers, string stickersHash,
+            string productsHash, int? count, long? userId, CancellationToken ct = default)
+        {
             var parameters = new RequestParams()
                 .Add("aliases", aliases ? 1 : 0)
                 .Add("all_products", allProducts ? 1 : 0)
                 .Add("need_collections", needCollections ? 1 : 0)
+                .Add("need_stickers", needStickers)
+                .Add("stickers_hash", stickersHash)
+                .Add("products_hash", productsHash)
+                .Add("count", count)
+                .Add("user_id", userId)
                 .ToDictionary();
 
             return await GetAsync<StickersKeywords>("getStickersKeywords", parameters, ct);
@@ -172,6 +185,15 @@ namespace OpenVkNetApi.Methods
                 .ToDictionary();
 
             return await GetAsync<List<string>>("getKeywordStickers", parameters, ct);
+        }
+
+        /// <summary>Sends a sticker pack to another user.</summary>
+        public Task<StickerGiftResult> GiftAsync(int stickerpackId, long userId, string message = null,
+            int privacy = 0, CancellationToken ct = default)
+        {
+            return PostAsync<StickerGiftResult>("gift", new RequestParams()
+                .Add("stickerpack_id", stickerpackId).Add("user_id", userId)
+                .Add("message", message).Add("privacy", privacy).ToDictionary(), ct);
         }
     }
 }

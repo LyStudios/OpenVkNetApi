@@ -1,3 +1,4 @@
+using Newtonsoft.Json.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenVkNetApi.Models;
@@ -147,7 +148,14 @@ namespace OpenVkNetApi.Methods
         /// <param name="attachments">Comma-separated list of attachments.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>The ID of the newly created comment.</returns>
-        public async Task<int> CreateCommentAsync(int videoId, int ownerId = 0, string message = "", string text = "", int replyToCid = 0, int replyToComment = 0, int stickerId = 0, string attachments = "", CancellationToken ct = default)
+        public Task<int> CreateCommentAsync(int videoId, int ownerId = 0, string message = "", string text = "", int replyToCid = 0, int replyToComment = 0, int stickerId = 0, string attachments = "", CancellationToken ct = default)
+        {
+            return SendCommentAsync("createComment", videoId, ownerId, message, text, replyToCid,
+                replyToComment, stickerId, attachments, ct);
+        }
+
+        private async Task<int> SendCommentAsync(string method, int videoId, int ownerId, string message,
+            string text, int replyToCid, int replyToComment, int stickerId, string attachments, CancellationToken ct)
         {
             var parameters = new RequestParams()
                 .Add("video_id", videoId)
@@ -160,7 +168,11 @@ namespace OpenVkNetApi.Methods
                 .Add("attachments", attachments)
                 .ToDictionary();
 
-            var result = await PostAsync<VideoCreateCommentResult>("createComment", parameters, ct);
+            var response = await PostAsync<JToken>(method, parameters, ct);
+            if (response.Type == JTokenType.Integer)
+                return response.Value<int>();
+
+            var result = ResponseJson.Convert<VideoCreateCommentResult>(response);
             return result.CommentId != 0 ? result.CommentId : result.Cid;
         }
 
@@ -170,6 +182,14 @@ namespace OpenVkNetApi.Methods
         public Task<int> AddCommentAsync(int videoId, int ownerId = 0, string message = "", string text = "", int replyToCid = 0, int replyToComment = 0, int stickerId = 0, string attachments = "", CancellationToken ct = default)
         {
             return CreateCommentAsync(videoId, ownerId, message, text, replyToCid, replyToComment, stickerId, attachments, ct);
+        }
+
+        /// <summary>Calls the legacy video.addComment route.</summary>
+        public Task<int> AddLegacyCommentAsync(int videoId, int ownerId = 0, string message = "",
+            string text = "", int replyToCid = 0, int replyToComment = 0, int stickerId = 0,
+            string attachments = "", CancellationToken ct = default)
+        {
+            return SendCommentAsync("addComment", videoId, ownerId, message, text, replyToCid, replyToComment, stickerId, attachments, ct);
         }
 
         /// <summary>

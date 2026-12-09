@@ -34,7 +34,7 @@ namespace OpenVkNetApi.Methods
             var parameters = new RequestParams()
                 .Add("poll_id", pollId)
                 .Add("extended", extended ? 1 : 0)
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
+                .Add("fields", fields)
                 .ToDictionary();
 
             return await GetAsync<PollsGetById>("getById", parameters, ct);
@@ -47,11 +47,18 @@ namespace OpenVkNetApi.Methods
         /// <param name="answerIds">A list of answer IDs to vote for.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>An integer representing the API's success code (usually <c>1</c> on success).</returns>
-        public async Task<int> AddVoteAsync(int pollId, IEnumerable<int> answerIds, CancellationToken ct = default)
+        public Task<int> AddVoteAsync(int pollId, IEnumerable<int> answerIds, CancellationToken ct = default)
+        {
+            return AddVoteAsync(pollId, answerIds, null, ct);
+        }
+
+        /// <summary>Adds a vote with the optional poll owner ID.</summary>
+        public async Task<int> AddVoteAsync(int pollId, IEnumerable<int> answerIds, long? ownerId, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("poll_id", pollId)
-                .Add("answer_ids", string.Join(",", answerIds))
+                .Add("answer_ids", answerIds)
+                .Add("owner_id", ownerId)
                 .ToDictionary();
 
             return await PostAsync<int>("addVote", parameters, ct);
@@ -80,10 +87,18 @@ namespace OpenVkNetApi.Methods
         /// <param name="pollId">The poll ID.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>An integer representing the API's success code (usually <c>1</c> on success).</returns>
-        public async Task<int> DeleteVoteAsync(int pollId, CancellationToken ct = default)
+        public Task<int> DeleteVoteAsync(int pollId, CancellationToken ct = default)
+        {
+            return DeleteVoteAsync(pollId, null, null, ct);
+        }
+
+        /// <summary>Removes the current user's vote with optional owner and answer IDs.</summary>
+        public async Task<int> DeleteVoteAsync(int pollId, long? ownerId, long? answerId, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("poll_id", pollId)
+                .Add("owner_id", ownerId)
+                .Add("answer_id", answerId)
                 .ToDictionary();
 
             return await PostAsync<int>("deleteVote", parameters, ct);

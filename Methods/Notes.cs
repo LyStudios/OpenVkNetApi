@@ -64,7 +64,11 @@ namespace OpenVkNetApi.Methods
         /// <returns>An integer representing the API's success code (usually <c>1</c> on success).</returns>
         public async Task<int> EditAsync(NotesEditParams @params, CancellationToken ct = default)
         {
-            return await PostAsync<int>("edit", @params, ct);
+            var parameters = @params == null ? null : RequestParams.FromObject(@params);
+            if (@params != null && !@params.HasCommentPrivacy)
+                parameters.Remove("comment_privacy");
+
+            return await PostAsync<int>("edit", parameters, ct);
         }
 
         /// <summary>
@@ -121,6 +125,15 @@ namespace OpenVkNetApi.Methods
                 .ToDictionary();
 
             return await PostAsync<int>("delete", parameters, ct);
+        }
+
+        /// <summary>Calls the legacy notes.addComment route with the message and text forms.</summary>
+        public Task<int> AddCommentAsync(long noteId, long ownerId, string message = null, string text = null,
+            string attachments = null, CancellationToken ct = default)
+        {
+            return PostAsync<int>("addComment", new RequestParams()
+                .Add("note_id", noteId).Add("owner_id", ownerId).Add("message", message)
+                .Add("text", text).Add("attachments", attachments).ToDictionary(), ct);
         }
     }
 }

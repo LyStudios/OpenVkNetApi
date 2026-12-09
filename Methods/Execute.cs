@@ -1,3 +1,4 @@
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenVkNetApi.Models.Enums;
@@ -27,7 +28,7 @@ namespace OpenVkNetApi.Methods
         public async Task<ExecuteUserInfo> GetUserInfoAsync(UserFields fields = UserFields.None, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
+                .Add("fields", fields)
                 .ToDictionary();
 
             return await GetAsync<ExecuteUserInfo>("getUserInfo", parameters, ct);
@@ -57,7 +58,9 @@ namespace OpenVkNetApi.Methods
                 .Add("code", code)
                 .ToDictionary();
 
-            return await _api.CallApiPostAsync<T>("execute", parameters, ct);
+            var envelope = await _api.CallEnvelopeAsync(HttpMethod.Post, "execute", parameters, ct)
+                .ConfigureAwait(false);
+            return ResponseJson.Convert<T>(OpenVkApi.GetResponse(envelope, allowNull: true));
         }
 
         /// <summary>
@@ -69,6 +72,15 @@ namespace OpenVkNetApi.Methods
         public async Task<Newtonsoft.Json.Linq.JToken> ExecuteAsync(string code, CancellationToken ct = default)
         {
             return await ExecuteAsync<Newtonsoft.Json.Linq.JToken>(code, ct);
+        }
+
+        /// <summary>Executes VKScript and returns both its result and any subcall errors.</summary>
+        public async Task<ExecuteResult> ExecuteWithErrorsAsync(string code, CancellationToken ct = default)
+        {
+            var parameters = new RequestParams().Add("code", code).ToDictionary();
+            var envelope = await _api.CallEnvelopeAsync(HttpMethod.Post, "execute", parameters, ct)
+                .ConfigureAwait(false);
+            return ResponseJson.Convert<ExecuteResult>(envelope);
         }
 
         /// <summary>

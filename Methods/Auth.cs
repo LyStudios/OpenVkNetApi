@@ -26,10 +26,18 @@ namespace OpenVkNetApi.Methods
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>An <see cref="AccountValidationResult"/> object.</returns>
         [AllowAnonymous]
-        public async Task<AccountValidationResult> ValidateAccountAsync(string login = null, CancellationToken ct = default)
+        public Task<AccountValidationResult> ValidateAccountAsync(string login = null, CancellationToken ct = default)
+        {
+            return ValidateAccountAsync(login, null, ct);
+        }
+
+        /// <summary>Validates an account using the supplied session identifier.</summary>
+        [AllowAnonymous]
+        public async Task<AccountValidationResult> ValidateAccountAsync(string login, string sid, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("login", login)
+                .Add("sid", sid)
                 .ToDictionary();
 
             return await GetAsync<AccountValidationResult>("validateAccount", parameters, ct);
@@ -54,7 +62,14 @@ namespace OpenVkNetApi.Methods
         /// Obtains a session securely via user credentials.
         /// </summary>
         [AllowAnonymous]
-        public async Task<AuthSecureSession> GetSessionSecureAsync(string login = null, string password = null, int? apiId = null, string clientId = null, string code = null, CancellationToken ct = default)
+        public Task<AuthSecureSession> GetSessionSecureAsync(string login = null, string password = null, int? apiId = null, string clientId = null, string code = null, CancellationToken ct = default)
+        {
+            return GetSessionSecureAsync(login, password, apiId, clientId, code, null, null, null, null, ct);
+        }
+
+        /// <summary>Obtains a session with OpenVK's alternate credential fields.</summary>
+        [AllowAnonymous]
+        public async Task<AuthSecureSession> GetSessionSecureAsync(string login, string password, int? apiId, string clientId, string code, string username, string digest, string nonce, string scope, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("login", login)
@@ -62,6 +77,10 @@ namespace OpenVkNetApi.Methods
                 .Add("api_id", apiId)
                 .Add("client_id", clientId)
                 .Add("code", code)
+                .Add("username", username)
+                .Add("digest", digest)
+                .Add("nonce", nonce)
+                .Add("scope", scope)
                 .ToDictionary();
 
             return await PostAsync<AuthSecureSession>("getSessionSecure", parameters, ct);

@@ -1,4 +1,3 @@
-using Newtonsoft.Json;
 using OpenVkNetApi.Models;
 using OpenVkNetApi.Models.Comments;
 using OpenVkNetApi.Models.Photos;
@@ -7,6 +6,7 @@ using OpenVkNetApi.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -31,7 +31,10 @@ namespace OpenVkNetApi.Methods
         /// <returns>The corresponding MIME type string. Returns <c>application/octet-stream</c> if the type is unknown.</returns>
         private string GetMimeType(string fileName)
         {
-            var extension = Path.GetExtension(fileName).ToLowerInvariant();
+            if (string.IsNullOrWhiteSpace(fileName))
+                return "application/octet-stream";
+
+            var extension = (Path.GetExtension(fileName) ?? string.Empty).ToLowerInvariant();
             switch (extension)
             {
                 case ".jpg":
@@ -48,6 +51,59 @@ namespace OpenVkNetApi.Methods
             }
         }
 
+        private static string SanitizeUploadFileName(string fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName))
+                return "photo.jpg";
+
+            var cleaned = fileName.Replace("\r", string.Empty).Replace("\n", string.Empty).Replace("\"", string.Empty).Trim();
+            return string.IsNullOrEmpty(cleaned) ? "photo.jpg" : cleaned;
+        }
+
+        private async Task<UploadResult> SendUploadFormAsync(string uploadUrl, MultipartFormDataContent form, CancellationToken ct)
+        {
+            string resolvedUrl = _api.ResolveAbsoluteUrl(uploadUrl);
+            using (var request = OpenVkApi.CreateRequest(HttpMethod.Post, resolvedUrl, _api.HttpClient))
+            {
+                request.Content = form;
+                using (var uploadResponse = await _api.HttpClient.SendAsync(request, ct))
+                {
+                    var json = uploadResponse.Content == null
+                        ? null
+                        : await uploadResponse.Content.ReadAsStringAsync();
+
+                    if (!uploadResponse.IsSuccessStatusCode)
+                    {
+                        if (!string.IsNullOrWhiteSpace(json))
+                        {
+                            try
+                            {
+                                var errorEnvelope = ResponseJson.Deserialize<Newtonsoft.Json.Linq.JObject>(json);
+                                var apiError = errorEnvelope == null ? null : ResponseJson.GetApiError(errorEnvelope);
+                                if (apiError != null)
+                                {
+                                    throw new OvkApiException(
+                                        apiError.ErrorCode != 0 ? apiError.ErrorCode : (int)uploadResponse.StatusCode,
+                                        apiError.ErrorDescription ?? apiError.ErrorMessage ?? apiError.Error ?? "Photo upload failed",
+                                        apiError.Error, apiError.ValidationType, apiError.ValidationSid);
+                                }
+                            }
+                            catch (Newtonsoft.Json.JsonException)
+                            {
+                            }
+                        }
+
+                        throw new HttpRequestException($"Photo upload failed with status code {uploadResponse.StatusCode}");
+                    }
+
+                    if (string.IsNullOrWhiteSpace(json))
+                        throw new OvkApiException(-1, "Failed to process upload response.");
+
+                    return ResponseJson.Deserialize<UploadResult>(json);
+                }
+            }
+        }
+
         /// <summary>
         /// Uploads a photo stream to the specified upload server URL.
         /// </summary>
@@ -55,23 +111,27 @@ namespace OpenVkNetApi.Methods
         /// <param name="photoStream">The stream containing the photo data.</param>
         /// <param name="fileName">The file name (used for MIME type detection).</param>
         /// <param name="isMultifileMode">
-        /// Indicates whether the upload is performed in multifile mode 
+        /// Indicates whether the upload is performed in multifile mode
         /// (used for album uploads where the field name differs).
         /// </param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>
-        /// An <see cref="UploadResult"/> object containing raw upload data 
+        /// An <see cref="UploadResult"/> object containing raw upload data
         /// (hash, photo, photos_list).
         /// </returns>
         /// <exception cref="HttpRequestException">Thrown if the upload request fails.</exception>
         /// <exception cref="OvkApiException">Thrown if the upload response is invalid.</exception>
         private async Task<UploadResult> UploadAsync(string uploadUrl, Stream photoStream, string fileName, bool isMultifileMode, CancellationToken ct)
         {
+            if (photoStream == null)
+                throw new ArgumentNullException(nameof(photoStream));
+
+            string safeFileName = SanitizeUploadFileName(fileName);
             using (var form = new MultipartFormDataContent())
             using (var streamContent = new StreamContent(photoStream))
             {
                 // determine MIME
-                streamContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(GetMimeType(fileName));
+                streamContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(GetMimeType(safeFileName));
 
                 // Field name for multi-upload
                 string fieldName = "photo";
@@ -80,31 +140,11 @@ namespace OpenVkNetApi.Methods
                     fieldName += "1";
                 }
 
-                form.Add(streamContent, fieldName, fileName);
+                form.Add(streamContent, fieldName, safeFileName);
 
-                var uploadResponse = await _api.HttpClient.PostAsync(uploadUrl, form, ct);
-                var json = await uploadResponse.Content.ReadAsStringAsync();
-                if (!uploadResponse.IsSuccessStatusCode)
-                {
-                    try
-                    {
-                        var err = JsonConvert.DeserializeObject<ApiError>(json);
-                        if (err != null && (!string.IsNullOrEmpty(err.ErrorDescription) || !string.IsNullOrEmpty(err.Error) || !string.IsNullOrEmpty(err.ErrorMessage)))
-                        {
-                            string msg = err.ErrorMessage ?? err.ErrorDescription ?? err.Error;
-                            throw new OvkApiException((int)uploadResponse.StatusCode, msg);
-                        }
-                    }
-                    catch (OvkApiException) { throw; }
-                    catch { }
-
-                    throw new HttpRequestException($"Photo upload failed with status code {uploadResponse.StatusCode}: {json}");
-                }
-
-                var uploadData = JsonConvert.DeserializeObject<UploadResult>(json);
-
+                var uploadData = await SendUploadFormAsync(uploadUrl, form, ct);
                 if (uploadData == null || string.IsNullOrEmpty(uploadData.Hash) ||
-                    (string.IsNullOrEmpty(uploadData.Photo) && string.IsNullOrEmpty(uploadData.PhotosList)))
+                    (string.IsNullOrEmpty(uploadData.Photo) && string.IsNullOrEmpty(uploadData.PhotosList) && string.IsNullOrEmpty(uploadData.File)))
                     throw new OvkApiException(-1, "Failed to process upload response.");
 
                 return uploadData;
@@ -122,12 +162,14 @@ namespace OpenVkNetApi.Methods
         /// <returns>A list of the uploaded <see cref="Photo"/> objects.</returns>
         public async Task<List<Photo>> UploadWallPhotoAsync(Stream photoStream, string fileName, int? groupId = null, string caption = null, CancellationToken ct = default)
         {
-            if (string.IsNullOrEmpty(_api.AccessToken))
+            if (string.IsNullOrWhiteSpace(_api.AccessToken))
                 throw new System.InvalidOperationException("API is not authorized. Call AuthorizeAsync() first.");
+            if (photoStream == null)
+                throw new ArgumentNullException(nameof(photoStream));
 
             var uploadServerInfo = await GetWallUploadServerAsync(groupId, ct);
 
-            if (string.IsNullOrEmpty(uploadServerInfo.UploadUrl))
+            if (string.IsNullOrEmpty(uploadServerInfo?.UploadUrl))
                 throw new OvkApiException(-1, "Failed to get wall upload URL.");
 
             var uploadData = await UploadAsync(uploadServerInfo.UploadUrl, photoStream, fileName, false, ct);
@@ -151,11 +193,13 @@ namespace OpenVkNetApi.Methods
         /// <returns>A <see cref="PhotosSaveOwnerPhoto"/> object with the result.</returns>
         public async Task<PhotosSaveOwnerPhoto> UploadOwnerPhotoAsync(Stream photoStream, string fileName, int? ownerId = null, CancellationToken ct = default)
         {
-            if (string.IsNullOrEmpty(_api.AccessToken))
+            if (string.IsNullOrWhiteSpace(_api.AccessToken))
                 throw new InvalidOperationException("API is not authorized. Call AuthorizeAsync() first.");
+            if (photoStream == null)
+                throw new ArgumentNullException(nameof(photoStream));
 
             var uploadServerInfo = await GetOwnerPhotoUploadServerAsync(ownerId, ct);
-            if (string.IsNullOrEmpty(uploadServerInfo.UploadUrl))
+            if (string.IsNullOrEmpty(uploadServerInfo?.UploadUrl))
                 throw new OvkApiException(-1, "Failed to get owner photo upload URL.");
 
             var uploadData = await UploadAsync(uploadServerInfo.UploadUrl, photoStream, fileName, false, ct);
@@ -175,14 +219,12 @@ namespace OpenVkNetApi.Methods
         /// </returns>
         internal async Task<Collection<Photo>> UploadMessagePhotoAsync(Stream stream, string fileName, CancellationToken ct = default)
         {
-            var result = await UploadAlbumPhotoAsync(
-                stream,
-                fileName,
-                albumId: 0,
-                caption: null,
-                ct);
-
-            return result;
+            var items = await UploadMessagesPhotoAsync(stream, fileName, ct: ct);
+            return new Collection<Photo>
+            {
+                Count = items?.Count ?? 0,
+                Items = items ?? new List<Photo>()
+            };
         }
 
 
@@ -197,11 +239,13 @@ namespace OpenVkNetApi.Methods
         /// <returns>A collection of the uploaded <see cref="Photo"/> objects.</returns>
         public async Task<Collection<Photo>> UploadAlbumPhotoAsync(Stream photoStream, string fileName, int? albumId, string caption = null, CancellationToken ct = default)
         {
-            if (string.IsNullOrEmpty(_api.AccessToken))
+            if (string.IsNullOrWhiteSpace(_api.AccessToken))
                 throw new System.InvalidOperationException("API is not authorized. Call AuthorizeAsync() first.");
+            if (photoStream == null)
+                throw new ArgumentNullException(nameof(photoStream));
 
             var uploadServerInfo = await GetUploadServerAsync(albumId, ct);
-            if (string.IsNullOrEmpty(uploadServerInfo.UploadUrl))
+            if (string.IsNullOrEmpty(uploadServerInfo?.UploadUrl))
                 throw new OvkApiException(-1, "Failed to get album upload URL.");
 
             var uploadData = await UploadAsync(uploadServerInfo.UploadUrl, photoStream, fileName, true, ct);
@@ -216,7 +260,7 @@ namespace OpenVkNetApi.Methods
         }
 
         /// <summary>
-        /// Uploads multiple photos to a specific album.
+        /// Uploads up to five photos to a specific album in one request.
         /// </summary>
         /// <param name="photos">A collection of tuples (Stream, fileName) representing photos to upload.</param>
         /// <param name="albumId">The album ID to upload the photos to.</param>
@@ -225,34 +269,43 @@ namespace OpenVkNetApi.Methods
         /// <returns>A collection of uploaded <see cref="Photo"/> objects.</returns>
         public async Task<Collection<Photo>> UploadAlbumPhotosAsync(IEnumerable<Tuple<Stream, string>> photos, int? albumId, string caption = null, CancellationToken ct = default)
         {
-            if (string.IsNullOrEmpty(_api.AccessToken))
+            if (string.IsNullOrWhiteSpace(_api.AccessToken))
                 throw new InvalidOperationException("API is not authorized. Call AuthorizeAsync() first.");
 
+            if (photos == null)
+                throw new ArgumentNullException(nameof(photos));
+
+            const int MaxPhotosPerUpload = 5;
+            var batch = photos.Take(MaxPhotosPerUpload + 1).ToList();
+            if (batch.Count == 0 || batch.Count > MaxPhotosPerUpload)
+                throw new ArgumentException("Supply between one and five photos per upload.", nameof(photos));
+
+            foreach (var photo in batch)
+            {
+                if (photo == null || photo.Item1 == null)
+                    throw new ArgumentException("Every photo entry must include a non-null stream.", nameof(photos));
+            }
+
             var uploadServerInfo = await GetUploadServerAsync(albumId, ct);
-            if (string.IsNullOrEmpty(uploadServerInfo.UploadUrl))
+            if (string.IsNullOrEmpty(uploadServerInfo?.UploadUrl))
                 throw new OvkApiException(-1, "Failed to get album upload URL.");
 
             using (var form = new MultipartFormDataContent())
             {
                 int index = 1;
-                foreach (var photo in photos)
+                foreach (var photo in batch)
                 {
                     var stream = photo.Item1;
-                    var fileName = photo.Item2;
+                    var fileName = SanitizeUploadFileName(photo.Item2);
 
                     var streamContent = new StreamContent(stream);
                     streamContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(GetMimeType(fileName));
 
-                    form.Add(streamContent, "file" + index, fileName); // file1, file2, file3...
+                    form.Add(streamContent, "photo" + index, fileName);
                     index++;
                 }
 
-                var uploadResponse = await _api.HttpClient.PostAsync(uploadServerInfo.UploadUrl, form, ct);
-                var json = await uploadResponse.Content.ReadAsStringAsync();
-                if (!uploadResponse.IsSuccessStatusCode)
-                    throw new HttpRequestException($"Photo upload failed with status code {uploadResponse.StatusCode}: {json}");
-
-                var uploadData = JsonConvert.DeserializeObject<UploadResult>(json);
+                var uploadData = await SendUploadFormAsync(uploadServerInfo.UploadUrl, form, ct);
                 if (uploadData == null || string.IsNullOrEmpty(uploadData.Hash) || string.IsNullOrEmpty(uploadData.PhotosList))
                     throw new OvkApiException(-1, "Failed to process upload response.");
 
@@ -449,12 +502,19 @@ namespace OpenVkNetApi.Methods
         /// <param name="photoId">The photo ID.</param>
         /// <param name="caption">The new caption.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
-        public async Task<int> EditAsync(int ownerId, int photoId, string caption = "", CancellationToken ct = default)
+        public Task<int> EditAsync(int ownerId, int photoId, string caption = "", CancellationToken ct = default)
+        {
+            return EditAsync(ownerId, photoId, caption, null, ct);
+        }
+
+        /// <summary>Edits a photo caption and optionally changes permissions to comment.</summary>
+        public async Task<int> EditAsync(int ownerId, int photoId, string caption, int? noComments, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("owner_id", ownerId)
                 .Add("photo_id", photoId)
                 .Add("caption", caption)
+                .Add("no_comments", noComments)
                 .ToDictionary();
 
             return await PostAsync<int>("edit", parameters, ct);
@@ -510,6 +570,7 @@ namespace OpenVkNetApi.Methods
 
         /// <summary>
         /// Deletes a comment on a photo.
+        /// OpenVK implements photo comment deletion via <c>wall.deleteComment</c>.
         /// </summary>
         /// <param name="commentId">The ID of the comment to delete.</param>
         /// <param name="ownerId">The owner ID of the photo.</param>
@@ -522,7 +583,7 @@ namespace OpenVkNetApi.Methods
                 .Add("owner_id", ownerId)
                 .ToDictionary();
 
-            return await PostAsync<int>("deleteComment", parameters, ct);
+            return await PostAsync<int>("wall.deleteComment", parameters, ct);
         }
 
         /// <summary>
@@ -572,8 +633,10 @@ namespace OpenVkNetApi.Methods
         /// <returns>A list of saved <see cref="Photo"/> objects.</returns>
         public async Task<List<Photo>> UploadMessagesPhotoAsync(Stream photoStream, string fileName, long groupId = 0, long peerId = 0, CancellationToken ct = default)
         {
-            if (string.IsNullOrEmpty(_api.AccessToken))
+            if (string.IsNullOrWhiteSpace(_api.AccessToken))
                 throw new InvalidOperationException("API is not authorized. Call AuthorizeAsync() first.");
+            if (photoStream == null)
+                throw new ArgumentNullException(nameof(photoStream));
 
             var server = await GetMessagesUploadServerAsync(groupId, peerId, ct);
             if (string.IsNullOrEmpty(server?.UploadUrl))
@@ -611,8 +674,10 @@ namespace OpenVkNetApi.Methods
         /// <returns>The upload result containing file and hash.</returns>
         public async Task<ChatPhotoUploadResult> UploadChatPhotoAsync(Stream photoStream, string fileName, long chatId, long groupId = 0, CancellationToken ct = default)
         {
-            if (string.IsNullOrEmpty(_api.AccessToken))
+            if (string.IsNullOrWhiteSpace(_api.AccessToken))
                 throw new InvalidOperationException("API is not authorized. Call AuthorizeAsync() first.");
+            if (photoStream == null)
+                throw new ArgumentNullException(nameof(photoStream));
 
             var server = await GetChatUploadServerAsync(chatId, groupId, ct);
             if (string.IsNullOrEmpty(server?.UploadUrl))
@@ -673,7 +738,9 @@ namespace OpenVkNetApi.Methods
         /// <summary>
         /// Adds a tag on a photo.
         /// </summary>
-        public async Task<int> PutTagAsync(int ownerId, int photoId = 0, int uid = 0, float x = 0.0f, float y = 0.0f, float x2 = 100.0f, float y2 = 100.0f, int pid = 0, CancellationToken ct = default)
+        public async Task<int> PutTagAsync(
+            int ownerId, int photoId = 0, int uid = 0, float x = 0.0f, float y = 0.0f, float x2 = 100.0f,
+            float y2 = 100.0f, int pid = 0, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("owner_id", ownerId)
@@ -725,6 +792,17 @@ namespace OpenVkNetApi.Methods
         public Task<int> AddCommentAsync(PhotosCreateCommentParams @params, CancellationToken ct = default)
         {
             return CreateCommentAsync(@params, ct);
+        }
+
+        /// <summary>Calls the legacy photos.addComment route with its original parameter names.</summary>
+        public Task<int> AddCommentAsync(long ownerId, long pid = 0, long photoId = 0, string message = null,
+            string text = null, long replyToCid = 0, long replyToComment = 0, string attachments = null,
+            int fromGroup = 0, CancellationToken ct = default)
+        {
+            return PostAsync<int>("addComment", new RequestParams()
+                .Add("owner_id", ownerId).Add("pid", pid).Add("photo_id", photoId).Add("message", message)
+                .Add("text", text).Add("reply_to_cid", replyToCid).Add("reply_to_comment", replyToComment)
+                .Add("attachments", attachments).Add("from_group", fromGroup).ToDictionary(), ct);
         }
     }
 }

@@ -53,9 +53,9 @@ namespace OpenVkNetApi.Methods
         public async Task<OvkAboutInstance> AboutInstanceAsync(OvkInstanceFields fields = OvkInstanceFields.None, UserFields adminFields = UserFields.None, GroupFields groupFields = GroupFields.None, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
-                .Add("admin_fields", EnumHelper.GetEnumFlagsDescription(adminFields))
-                .Add("group_fields", EnumHelper.GetEnumFlagsDescription(groupFields))
+                .Add("fields", fields)
+                .Add("admin_fields", adminFields)
+                .Add("group_fields", groupFields)
                 .ToDictionary();
 
             return await GetAsync<OvkAboutInstance>("aboutInstance", parameters, ct);

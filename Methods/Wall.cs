@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
 using OpenVkNetApi.Models;
 using OpenVkNetApi.Models.Enums;
 using OpenVkNetApi.Models.RequestParameters.Wall;
@@ -46,7 +47,7 @@ namespace OpenVkNetApi.Methods
             var parameters = new RequestParams()
                 .Add("posts", posts)
                 .Add("extended", extended ? 1 : 0)
-                .Add("fields", EnumHelper.GetEnumFlagsDescription(fields))
+                .Add("fields", fields)
                 .ToDictionary();
 
             return await GetAsync<WallGetById>("getById", parameters, ct);
@@ -113,10 +114,18 @@ namespace OpenVkNetApi.Methods
         /// <param name="commentId">The comment ID.</param>
         /// <param name="ct">A cancellation token for the operation.</param>
         /// <returns>An integer representing the API's success code (usually <c>1</c> on success).</returns>
-        public async Task<int> DeleteCommentAsync(int commentId, CancellationToken ct = default)
+        public Task<int> DeleteCommentAsync(int commentId, CancellationToken ct = default)
+        {
+            return DeleteCommentAsync(commentId, null, null, ct);
+        }
+
+        /// <summary>Deletes a wall comment using its ID or the legacy ID and owner.</summary>
+        public async Task<int> DeleteCommentAsync(int commentId, long? cid, long? ownerId, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("comment_id", commentId)
+                .Add("cid", cid)
+                .Add("owner_id", ownerId)
                 .ToDictionary();
 
             return await PostAsync<int>("deleteComment", parameters, ct);
@@ -213,6 +222,8 @@ namespace OpenVkNetApi.Methods
 
         /// <summary>
         /// Returns a list of wall posts near the geographical location of the specified post.
+        /// OpenVK returns a flat array of <see cref="WallNearbyPost"/> entries, which are populated into <see cref="WallGet.NearbyPosts"/>.
+        /// Prefer <see cref="GetNearbyPostsAsync"/> to work directly with the nearby post list.
         /// </summary>
         /// <param name="ownerId">ID of the post owner.</param>
         /// <param name="postId">ID of the post containing geo coordinates.</param>
@@ -225,7 +236,50 @@ namespace OpenVkNetApi.Methods
                 .Add("post_id", postId)
                 .ToDictionary();
 
-            return await GetAsync<WallGet>("getNearby", parameters, ct);
+            var result = await GetAsync<JToken>("getNearby", parameters, ct);
+            if (result is JArray)
+            {
+                var nearby = ResponseJson.Convert<List<WallNearbyPost>>(result) ?? new List<WallNearbyPost>();
+                return new WallGet
+                {
+                    Count = nearby.Count,
+                    Items = new List<Post>(),
+                    NearbyPosts = nearby
+                };
+            }
+
+            if (result is JObject)
+                return ResponseJson.Convert<WallGet>(result);
+
+            return new WallGet
+            {
+                Items = new List<Post>(),
+                NearbyPosts = new List<WallNearbyPost>()
+            };
+        }
+
+        /// <summary>
+        /// Returns a list of wall posts near the geographical location of the specified post.
+        /// </summary>
+        /// <param name="ownerId">ID of the post owner.</param>
+        /// <param name="postId">ID of the post containing geo coordinates.</param>
+        /// <param name="ct">A cancellation token for the operation.</param>
+        /// <returns>A list of <see cref="WallNearbyPost"/> entries.</returns>
+        public async Task<List<WallNearbyPost>> GetNearbyPostsAsync(int ownerId, int postId, CancellationToken ct = default)
+        {
+            var parameters = new RequestParams()
+                .Add("owner_id", ownerId)
+                .Add("post_id", postId)
+                .ToDictionary();
+
+            var result = await GetAsync<JToken>("getNearby", parameters, ct);
+            if (result is JArray)
+                return ResponseJson.Convert<List<WallNearbyPost>>(result) ?? new List<WallNearbyPost>();
+
+            if (result is JObject obj && obj["items"] is JArray items)
+                return ResponseJson.Convert<List<WallNearbyPost>>(items) ?? new List<WallNearbyPost>();
+
+            return new List<WallNearbyPost>();
         }
 
         /// <summary>
@@ -306,6 +360,32 @@ namespace OpenVkNetApi.Methods
                 .ToDictionary();
 
             return await GetAsync<Collection<Post>>("getSubscriptions", parameters, ct);
+        }
+
+        /// <summary>Opens comments on a wall post.</summary>
+        public Task<int> OpenCommentsAsync(long ownerId, long postId, CancellationToken ct = default)
+        {
+            return PostAsync<int>("openComments",
+                new RequestParams().Add("owner_id", ownerId).Add("post_id", postId).ToDictionary(), ct);
+        }
+
+        /// <summary>Closes comments on a wall post.</summary>
+        public Task<int> CloseCommentsAsync(long ownerId, long postId, CancellationToken ct = default)
+        {
+            return PostAsync<int>("closeComments",
+                new RequestParams().Add("owner_id", ownerId).Add("post_id", postId).ToDictionary(), ct);
+        }
+
+        /// <summary>Calls the legacy wall.addComment route with its original parameter names.</summary>
+        public Task<WallCreateComment> AddCommentAsync(long ownerId, long postId, string text = null,
+            string message = null, long replyToCid = 0, long replyToComment = 0, string attachments = null,
+            int fromGroup = 0, int stickerId = 0, CancellationToken ct = default)
+        {
+            return PostAsync<WallCreateComment>("addComment", new RequestParams()
+                .Add("owner_id", ownerId).Add("post_id", postId).Add("text", text).Add("message", message)
+                .Add("reply_to_cid", replyToCid).Add("reply_to_comment", replyToComment)
+                .Add("attachments", attachments).Add("from_group", fromGroup).Add("sticker_id", stickerId)
+                .ToDictionary(), ct);
         }
     }
 }

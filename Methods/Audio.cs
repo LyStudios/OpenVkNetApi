@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
 using OpenVkNetApi.Models;
 using OpenVkNetApi.Models.Audio;
 using OpenVkNetApi.Models.RequestParameters.Audio;
@@ -152,7 +153,7 @@ namespace OpenVkNetApi.Methods
                 .Add("aid", audioId)
                 .Add("gid", groupId)
                 .ToDictionary();
-            return await GetAsync<int>("beacon", parameters, cancellationToken);
+            return await PostAsync<int>("beacon", parameters, cancellationToken);
         }
 
         /// <summary>
@@ -168,7 +169,7 @@ namespace OpenVkNetApi.Methods
                 .Add("audio", audio)
                 .Add("target_ids", targetIds)
                 .ToDictionary();
-            return await GetAsync<List<int>>("setBroadcast", parameters, cancellationToken);
+            return await PostAsync<List<int>>("setBroadcast", parameters, cancellationToken);
         }
 
         /// <summary>
@@ -197,7 +198,7 @@ namespace OpenVkNetApi.Methods
         /// <returns>An integer representing the API's success code (usually <c>1</c> on success).</returns>
         public async Task<int> EditAsync(AudioEditParams @params, CancellationToken cancellationToken = default)
         {
-            return await GetAsync<int>("edit", @params, cancellationToken: cancellationToken);
+            return await PostAsync<int>("edit", @params, cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -208,7 +209,7 @@ namespace OpenVkNetApi.Methods
         /// <returns>The ID of the added audio file.</returns>
         public async Task<string> AddAsync(AudioAddParams @params, CancellationToken cancellationToken = default)
         {
-            return await GetAsync<string>("add", @params, cancellationToken: cancellationToken);
+            return await PostAsync<string>("add", @params, cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -227,7 +228,7 @@ namespace OpenVkNetApi.Methods
                 .Add("group_id", groupId)
                 .ToDictionary();
 
-            return await GetAsync<int>("delete", parameters, cancellationToken: cancellationToken);
+            return await PostAsync<int>("delete", parameters, cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -238,7 +239,27 @@ namespace OpenVkNetApi.Methods
         /// <returns>A <see cref="Collection{Audio}"/> containing the restored audio file.</returns>
         public async Task<Collection<Models.Audio.Audio>> RestoreAsync(AudioRestoreParams @params, CancellationToken cancellationToken = default)
         {
-            return await GetAsync<Collection<Models.Audio.Audio>>("restore", @params, cancellationToken: cancellationToken);
+            var result = await PostAsync<JToken>("restore", @params, cancellationToken: cancellationToken);
+            if (result is JObject obj)
+            {
+                if (obj["items"] is JArray)
+                    return ResponseJson.Convert<Collection<Models.Audio.Audio>>(obj);
+
+                var restored = ResponseJson.Convert<Models.Audio.Audio>(obj);
+                return new Collection<Models.Audio.Audio>
+                {
+                    Count = restored != null ? 1 : 0,
+                    Items = restored != null ? new List<Models.Audio.Audio> { restored } : new List<Models.Audio.Audio>()
+                };
+            }
+
+            if (result is JArray arr)
+            {
+                var items = ResponseJson.Convert<List<Models.Audio.Audio>>(arr) ?? new List<Models.Audio.Audio>();
+                return new Collection<Models.Audio.Audio> { Count = items.Count, Items = items };
+            }
+
+            return new Collection<Models.Audio.Audio> { Items = new List<Models.Audio.Audio>() };
         }
 
         /// <summary>
@@ -279,7 +300,7 @@ namespace OpenVkNetApi.Methods
                 .Add("group_id", groupId)
                 .ToDictionary();
 
-            return await GetAsync<int>("addAlbum", parameters, cancellationToken: cancellationToken);
+            return await PostAsync<int>("addAlbum", parameters, cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -298,7 +319,7 @@ namespace OpenVkNetApi.Methods
                 .Add("description", description)
                 .ToDictionary();
 
-            return await GetAsync<int>("editAlbum", parameters, cancellationToken: cancellationToken);
+            return await PostAsync<int>("editAlbum", parameters, cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -309,7 +330,7 @@ namespace OpenVkNetApi.Methods
         /// <returns>An integer representing the API's success code (usually <c>1</c> on success).</returns>
         public async Task<int> DeleteAlbumAsync(int albumId, CancellationToken cancellationToken = default)
         {
-            return await GetAsync<int>("deleteAlbum", new RequestParams().Add("album_id", albumId).ToDictionary(), cancellationToken: cancellationToken);
+            return await PostAsync<int>("deleteAlbum", new RequestParams().Add("album_id", albumId).ToDictionary(), cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -331,7 +352,7 @@ namespace OpenVkNetApi.Methods
                 parameters.Add("do_link", doLink.Value ? 1 : 0);
             }
 
-            return await GetAsync<int>("moveToAlbum", parameters.ToDictionary(), cancellationToken: cancellationToken);
+            return await PostAsync<int>("moveToAlbum", parameters.ToDictionary(), cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -347,7 +368,7 @@ namespace OpenVkNetApi.Methods
                 .Add("album_id", albumId)
                 .Add("audio_ids", audioIds)
                 .ToDictionary();
-            return await GetAsync<int>("removeFromAlbum", parameters, cancellationToken: cancellationToken);
+            return await PostAsync<int>("removeFromAlbum", parameters, cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -363,7 +384,7 @@ namespace OpenVkNetApi.Methods
                 .Add("album_id", albumId)
                 .Add("audio_ids", audioIds)
                 .ToDictionary();
-            return await GetAsync<int>("copyToAlbum", parameters, cancellationToken: cancellationToken);
+            return await PostAsync<int>("copyToAlbum", parameters, cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -377,7 +398,7 @@ namespace OpenVkNetApi.Methods
             var parameters = new RequestParams()
                 .Add("id", albumId)
                 .ToDictionary();
-            return await GetAsync<int>("bookmarkAlbum", parameters, cancellationToken: cancellationToken);
+            return await PostAsync<int>("bookmarkAlbum", parameters, cancellationToken: cancellationToken);
         }
 
         /// <summary>
@@ -391,7 +412,7 @@ namespace OpenVkNetApi.Methods
             var parameters = new RequestParams()
                 .Add("id", albumId)
                 .ToDictionary();
-            return await GetAsync<int>("unBookmarkAlbum", parameters, cancellationToken: cancellationToken);
+            return await PostAsync<int>("unBookmarkAlbum", parameters, cancellationToken: cancellationToken);
         }
 
         /// <summary>

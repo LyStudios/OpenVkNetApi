@@ -29,7 +29,7 @@ namespace OpenVkNetApi.Methods
         public async Task<List<City>> GetCityByIdAsync(IEnumerable<int> cids, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
-                .Add("cids", cids != null ? string.Join(",", cids) : "")
+                .Add("cids", cids)
                 .ToDictionary();
 
             return await GetAsync<List<City>>("getCityById", parameters, ct);
@@ -58,7 +58,7 @@ namespace OpenVkNetApi.Methods
         public async Task<List<Country>> GetCountryByIdAsync(IEnumerable<int> cids, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
-                .Add("cids", cids != null ? string.Join(",", cids) : "")
+                .Add("cids", cids)
                 .ToDictionary();
 
             return await GetAsync<List<Country>>("getCountryById", parameters, ct);
@@ -84,7 +84,7 @@ namespace OpenVkNetApi.Methods
         public async Task<List<City>> GetCitiesByIdAsync(IEnumerable<int> cityIds, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
-                .Add("city_ids", cityIds != null ? string.Join(",", cityIds) : "")
+                .Add("city_ids", cityIds)
                 .ToDictionary();
 
             return await GetAsync<List<City>>("getCitiesById", parameters, ct);
@@ -97,7 +97,7 @@ namespace OpenVkNetApi.Methods
         public async Task<List<Country>> GetCountriesByIdAsync(IEnumerable<int> countryIds, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
-                .Add("country_ids", countryIds != null ? string.Join(",", countryIds) : "")
+                .Add("country_ids", countryIds)
                 .ToDictionary();
 
             return await GetAsync<List<Country>>("getCountriesById", parameters, ct);

@@ -1,3 +1,4 @@
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -73,7 +74,7 @@ namespace OpenVkNetApi.Methods
         /// <summary>
         /// Returns keywords mapping for instant sticker suggestions.
         /// </summary>
-        public async Task<StickersKeywords> GetStickersKeywordsAsync(
+        public Task<StickersKeywords> GetStickersKeywordsAsync(
             bool aliases = true,
             bool allProducts = false,
             bool needStickers = true,
@@ -81,12 +82,22 @@ namespace OpenVkNetApi.Methods
             int userId = 0,
             CancellationToken ct = default)
         {
+            return GetStickersKeywordsAsync(aliases, allProducts, needStickers, count, userId, null, null, ct);
+        }
+
+        /// <summary>Returns keyword mappings with client cache hashes.</summary>
+        public async Task<StickersKeywords> GetStickersKeywordsAsync(
+            bool aliases, bool allProducts, bool needStickers, int count, int userId, string stickersHash,
+            string productsHash, CancellationToken ct = default)
+        {
             var parameters = new RequestParams()
                 .Add("aliases", aliases ? 1 : 0)
                 .Add("all_products", allProducts ? 1 : 0)
                 .Add("need_stickers", needStickers ? 1 : 0)
                 .Add("count", count > 0 ? count : (int?)null)
                 .Add("user_id", userId > 0 ? userId : (int?)null)
+                .Add("stickers_hash", stickersHash)
+                .Add("products_hash", productsHash)
                 .ToDictionary();
 
             return await GetAsync<StickersKeywords>("getStickersKeywords", parameters, ct);
@@ -95,36 +106,57 @@ namespace OpenVkNetApi.Methods
         /// <summary>
         /// Activates a purchased store product.
         /// </summary>
-        public async Task<bool> ActivateProductAsync(int productId, CancellationToken ct = default)
+        public Task<bool> ActivateProductAsync(int productId, CancellationToken ct = default)
+        {
+            return ActivateProductAsync(productId, null, ct);
+        }
+
+        /// <summary>Activates a purchased product of the specified type.</summary>
+        public async Task<bool> ActivateProductAsync(int productId, string type, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("product_id", productId)
+                .Add("type", type)
                 .ToDictionary();
 
-            var res = await PostAsync<int>("activateProduct", parameters, ct);
-            return res == 1;
+            var res = await PostAsync<JToken>("activateProduct", parameters, ct);
+            return ResponseJson.GetSuccessCode(res) == 1;
         }
 
         /// <summary>
         /// Deactivates a purchased store product.
         /// </summary>
-        public async Task<bool> DeactivateProductAsync(int productId, CancellationToken ct = default)
+        public Task<bool> DeactivateProductAsync(int productId, CancellationToken ct = default)
+        {
+            return DeactivateProductAsync(productId, null, ct);
+        }
+
+        /// <summary>Deactivates a purchased product of the specified type.</summary>
+        public async Task<bool> DeactivateProductAsync(int productId, string type, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("product_id", productId)
+                .Add("type", type)
                 .ToDictionary();
 
-            var res = await PostAsync<int>("deactivateProduct", parameters, ct);
-            return res == 1;
+            var res = await PostAsync<JToken>("deactivateProduct", parameters, ct);
+            return ResponseJson.GetSuccessCode(res) == 1;
         }
 
         /// <summary>
         /// Purchases a store product.
         /// </summary>
-        public async Task<StickerBuyResult> BuyAsync(int productId, CancellationToken ct = default)
+        public Task<StickerBuyResult> BuyAsync(int productId, CancellationToken ct = default)
+        {
+            return BuyAsync(productId, null, ct);
+        }
+
+        /// <summary>Purchases a product by product ID or sticker pack ID.</summary>
+        public async Task<StickerBuyResult> BuyAsync(int productId, int? stickerpackId, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("product_id", productId)
+                .Add("stickerpack_id", stickerpackId)
                 .ToDictionary();
 
             return await PostAsync<StickerBuyResult>("buy", parameters, ct);
@@ -148,8 +180,8 @@ namespace OpenVkNetApi.Methods
                 .Add("sticker_id", stickerId)
                 .ToDictionary();
 
-            var res = await PostAsync<int>("addFavoriteSticker", parameters, ct);
-            return res == 1;
+            var res = await PostAsync<JToken>("addFavoriteSticker", parameters, ct);
+            return ResponseJson.GetSuccessCode(res) == 1;
         }
 
         /// <summary>
@@ -161,8 +193,8 @@ namespace OpenVkNetApi.Methods
                 .Add("sticker_id", stickerId)
                 .ToDictionary();
 
-            var res = await PostAsync<int>("removeFavoriteSticker", parameters, ct);
-            return res == 1;
+            var res = await PostAsync<JToken>("removeFavoriteSticker", parameters, ct);
+            return ResponseJson.GetSuccessCode(res) == 1;
         }
 
         /// <summary>
@@ -183,8 +215,8 @@ namespace OpenVkNetApi.Methods
                 .Add("sticker_id", stickerId)
                 .ToDictionary();
 
-            var res = await PostAsync<int>("addRecentSticker", parameters, ct);
-            return res == 1;
+            var res = await PostAsync<JToken>("addRecentSticker", parameters, ct);
+            return ResponseJson.GetSuccessCode(res) == 1;
         }
 
         /// <summary>
@@ -192,8 +224,8 @@ namespace OpenVkNetApi.Methods
         /// </summary>
         public async Task<bool> ClearRecentStickersAsync(CancellationToken ct = default)
         {
-            var res = await PostAsync<int>("clearRecentStickers", null, ct);
-            return res == 1;
+            var res = await PostAsync<JToken>("clearRecentStickers", null, ct);
+            return ResponseJson.GetSuccessCode(res) == 1;
         }
     }
 }

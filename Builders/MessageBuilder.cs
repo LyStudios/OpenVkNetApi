@@ -3,6 +3,7 @@ using OpenVkNetApi.Models.Photos;
 using OpenVkNetApi.Models.RequestParameters.Messages;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -32,12 +33,12 @@ namespace OpenVkNetApi.Builders
         /// <summary>
         /// The target user identifier.
         /// </summary>
-        private long _userId = -1;
+        private long? _userId;
 
         /// <summary>
         /// The target peer identifier.
         /// </summary>
-        private long _peerId = -1;
+        private long? _peerId;
 
         /// <summary>
         /// The message text content.
@@ -61,8 +62,8 @@ namespace OpenVkNetApi.Builders
         /// <param name="photosApi">An instance of the photos API methods.</param>
         internal MessageBuilder(Messages messages, Photos photosApi)
         {
-            _messages = messages;
-            _photosApi = photosApi;
+            _messages = messages ?? throw new ArgumentNullException(nameof(messages));
+            _photosApi = photosApi ?? throw new ArgumentNullException(nameof(photosApi));
         }
 
         /// <summary>
@@ -73,7 +74,7 @@ namespace OpenVkNetApi.Builders
         public MessageBuilder ToUser(long userId)
         {
             _userId = userId;
-            _peerId = -1;
+            _peerId = null;
             return this;
         }
 
@@ -87,7 +88,7 @@ namespace OpenVkNetApi.Builders
         public MessageBuilder ToPeer(long peerId)
         {
             _peerId = peerId;
-            _userId = -1;
+            _userId = null;
             return this;
         }
 
@@ -110,6 +111,9 @@ namespace OpenVkNetApi.Builders
         /// <returns>The current <see cref="MessageBuilder"/> instance.</returns>
         public MessageBuilder AddPhoto(Stream stream, string fileName)
         {
+            if (stream == null)
+                throw new ArgumentNullException(nameof(stream));
+
             _photos.Add(new PendingPhoto(stream, fileName));
             return this;
         }
@@ -125,7 +129,10 @@ namespace OpenVkNetApi.Builders
         /// <returns>The current <see cref="MessageBuilder"/> instance.</returns>
         public MessageBuilder Attach(string type, long ownerId, long mediaId)
         {
-            _attachments.Add($"{type}{ownerId}_{mediaId}");
+            if (string.IsNullOrWhiteSpace(type))
+                throw new ArgumentException("Attachment type is required.", nameof(type));
+
+            _attachments.Add(string.Format(CultureInfo.InvariantCulture, "{0}{1}_{2}", type.Trim(), ownerId, mediaId));
             return this;
         }
 
@@ -143,18 +150,27 @@ namespace OpenVkNetApi.Builders
         /// </exception>
         public async Task<List<long>> SendAsync(CancellationToken ct = default)
         {
-            if (_userId == -1 && _peerId == -1)
+            if (!_userId.HasValue && !_peerId.HasValue)
                 throw new InvalidOperationException("Recipient is not specified.");
 
-            foreach (var photo in _photos)
-            {
-                var uploaded = await _photosApi
-                    .UploadMessagePhotoAsync(photo.Stream, photo.FileName, ct);
+            long targetPeerId = _peerId ?? _userId ?? 0;
 
-                if (uploaded?.Items != null)
+            while (_photos.Count > 0)
+            {
+                var photo = _photos[0];
+                var uploaded = await _photosApi
+                    .UploadMessagesPhotoAsync(photo.Stream, photo.FileName, peerId: targetPeerId, ct: ct);
+                _photos.RemoveAt(0);
+
+                if (uploaded != null)
                 {
-                    foreach (var p in uploaded.Items)
-                        _attachments.Add($"photo{p.OwnerId}_{p.Id}");
+                    foreach (var p in uploaded)
+                    {
+                        string attachment = string.IsNullOrEmpty(p.AccessKey)
+                            ? string.Format(CultureInfo.InvariantCulture, "photo{0}_{1}", p.OwnerId, p.Id)
+                            : string.Format(CultureInfo.InvariantCulture, "photo{0}_{1}_{2}", p.OwnerId, p.Id, p.AccessKey);
+                        _attachments.Add(attachment);
+                    }
                 }
             }
 

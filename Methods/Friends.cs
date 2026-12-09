@@ -1,3 +1,6 @@
+using System.Linq;
+using System.Globalization;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -30,7 +33,11 @@ namespace OpenVkNetApi.Methods
         /// <returns>A <see cref="Collection{User}"/> of friend objects.</returns>
         public async Task<Collection<User>> GetAsync(FriendsGetParams @params, CancellationToken cancellationToken = default)
         {
-            return await GetAsync<Collection<User>>("get", @params, cancellationToken);
+            var result = await GetAsync<JObject>("get", @params, cancellationToken);
+            if (result["items"] is JArray items)
+                ResponseJson.NormalizeEntityIdArray(items);
+
+            return ResponseJson.Convert<Collection<User>>(result);
         }
 
         /// <summary>
@@ -60,7 +67,8 @@ namespace OpenVkNetApi.Methods
                 .Add("user_id", userId)
                 .ToDictionary();
 
-            return await PostAsync<int>("delete", parameters, cancellationToken);
+            var response = await PostAsync<JToken>("delete", parameters, cancellationToken);
+            return ResponseJson.GetSuccessCode(response);
         }
 
         /// <summary>
@@ -268,7 +276,23 @@ namespace OpenVkNetApi.Methods
                 .Add("need_common_count", needCommonCount ? 1 : 0)
                 .ToDictionary();
 
-            return await GetAsync<List<MutualFriends>>("getMutual", parameters, cancellationToken);
+            var result = await GetAsync<JToken>("getMutual", parameters, cancellationToken);
+            if (result is JObject indexed)
+            {
+                var properties = indexed.Properties().ToList();
+                if (properties.Count > 0 && properties.All(p => int.TryParse(p.Name, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)))
+                {
+                    return properties
+                        .OrderBy(property => int.Parse(property.Name, CultureInfo.InvariantCulture))
+                        .Select(property => ResponseJson.Convert<MutualFriends>(property.Value))
+                        .ToList();
+                }
+
+                var single = ResponseJson.Convert<MutualFriends>(indexed);
+                return single != null ? new List<MutualFriends> { single } : new List<MutualFriends>();
+            }
+
+            return ResponseJson.Convert<List<MutualFriends>>(result);
         }
     }
 }

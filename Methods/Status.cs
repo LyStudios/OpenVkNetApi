@@ -44,7 +44,7 @@ namespace OpenVkNetApi.Methods
         public async Task<int> SetAsync(string text, int groupId = 0, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
-                .Add("text", text)
+                .AddAllowEmpty("text", text)
                 .Add("group_id", groupId)
                 .ToDictionary();
 

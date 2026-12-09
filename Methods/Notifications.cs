@@ -70,11 +70,18 @@ namespace OpenVkNetApi.Methods
         /// <summary>
         /// Returns a list of ignored sources for notifications.
         /// </summary>
-        public async Task<Collection<string>> GetIgnoredSourcesAsync(int offset = 0, int count = 0, CancellationToken ct = default)
+        public Task<Collection<string>> GetIgnoredSourcesAsync(int offset = 0, int count = 0, CancellationToken ct = default)
+        {
+            return GetIgnoredSourcesAsync(offset, count, null, ct);
+        }
+
+        /// <summary>Returns ignored sources with the requested server fields.</summary>
+        public async Task<Collection<string>> GetIgnoredSourcesAsync(int offset, int count, string fields, CancellationToken ct = default)
         {
             var parameters = new RequestParams()
                 .Add("offset", offset)
                 .Add("count", count)
+                .Add("fields", fields)
                 .ToDictionary();
 
             return await GetAsync<Collection<string>>("getIgnoredSources", parameters, ct);
