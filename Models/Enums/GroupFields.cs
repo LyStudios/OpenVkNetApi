@@ -163,5 +163,8 @@ namespace OpenVkNetApi.Models.Enums
         /// </summary>
         [Description("finish_date")]
         FinishDate = 1 << 29,
+        /// <summary>The current user's membership status in the community.</summary>
+        [Description("member_status")]
+        MemberStatus = 1 << 30,
     }
 }

@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using OpenVkNetApi.Models.Users;
 
 namespace OpenVkNetApi.Models.Search
 {
@@ -18,5 +19,9 @@ namespace OpenVkNetApi.Models.Search
         /// </summary>
         [JsonProperty("description")]
         public string Description { get; set; }
+
+        /// <summary>Matched user profile when <see cref="Type"/> is <c>"profile"</c>.</summary>
+        [JsonProperty("profile")]
+        public User Profile { get; set; }
     }
 }

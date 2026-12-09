@@ -29,6 +29,7 @@ namespace OpenVkNetApi.Models.RequestParameters.Board
         /// True if the topic is created on behalf of the group.
         /// </summary>
         [ApiParameter("from_group")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
         public bool FromGroup { get; set; } = true;
     }
 }

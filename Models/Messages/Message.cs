@@ -1,5 +1,7 @@
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using OpenVkNetApi.Models.Attachments;
+using OpenVkNetApi.Utils;
 using System.Collections.Generic;
 
 namespace OpenVkNetApi.Models.Messages
@@ -15,6 +17,12 @@ namespace OpenVkNetApi.Models.Messages
         /// </summary>
         [JsonProperty("id")]
         public long Id { get; set; }
+
+        /// <summary>
+        /// Global message identifier returned by the IM broker when available.
+        /// </summary>
+        [JsonProperty("global_id")]
+        public long? GlobalId { get; set; }
 
         /// <summary>
         /// Unique conversation-specific message identifier.
@@ -116,9 +124,52 @@ namespace OpenVkNetApi.Models.Messages
         public List<Message> ForwardedMessages { get; set; }
 
         /// <summary>
+        /// Indicates whether the message has forwarded messages.
+        /// </summary>
+        [JsonProperty("has_fwd_messages")]
+        public bool? HasForwardMessages { get; set; }
+
+        /// <summary>
+        /// The message that this message replies to, if any.
+        /// </summary>
+        [JsonProperty("reply_message")]
+        public Message ReplyMessage { get; set; }
+
+        /// <summary>
+        /// Service action payload for system chat events (object in modern API, string in legacy API).
+        /// </summary>
+        [JsonProperty("action")]
+        public JToken Action { get; set; }
+
+        /// <summary>
+        /// Typed view of <see cref="Action"/> when the server returned a structured service action object.
+        /// </summary>
+        [JsonIgnore]
+        public MessageAction ActionObject => Action is JObject obj ? ResponseJson.Convert<MessageAction>(obj) : null;
+
+        /// <summary>Formatted service action text emitted by OpenVK (<c>action_text</c>).</summary>
+        [JsonProperty("action_text")]
+        public string ActionText { get; set; }
+
+        /// <summary>Affected member ID for legacy service actions (<c>action_mid</c>).</summary>
+        [JsonProperty("action_mid")]
+        public long? ActionMid { get; set; }
+
+        /// <summary>Affected email for legacy service actions (<c>action_email</c>).</summary>
+        [JsonProperty("action_email")]
+        public string ActionEmail { get; set; }
+
+        /// <summary>
+        /// User IDs that have read this message, when returned by the IM broker.
+        /// </summary>
+        [JsonProperty("read_by")]
+        public List<long> ReadBy { get; set; }
+
+        /// <summary>
         /// Indicates whether the message contains emoji.
         /// </summary>
         [JsonProperty("emoji")]
+        [JsonConverter(typeof(BoolToIntConverter))]
         public bool Emoji { get; set; }
 
         /// <summary>
@@ -135,9 +186,55 @@ namespace OpenVkNetApi.Models.Messages
         public int? Deleted { get; set; }
 
         /// <summary>
+        /// Indicates whether the message was deleted by a chat administrator.
+        /// </summary>
+        [JsonProperty("deleted_by_admin")]
+        public int? DeletedByAdmin { get; set; }
+
+        /// <summary>
         /// A unique identifier used to prevent duplicate message sending.
         /// </summary>
         [JsonProperty("random_id")]
         public long? RandomId { get; set; }
+
+        /// <summary>Message version identifier emitted in <c>messages.getConversations</c> and <c>messages.getDiff</c>.</summary>
+        [JsonProperty("version")]
+        public long? Version { get; set; }
+
+        /// <summary>Legacy message ID alias (<c>mid</c>).</summary>
+        [JsonProperty("mid")]
+        public long? Mid { get; set; }
+
+        /// <summary>Legacy user ID alias (<c>uid</c>).</summary>
+        [JsonProperty("uid")]
+        public long? Uid { get; set; }
+
+        /// <summary>Local group chat ID emitted on chat messages.</summary>
+        [JsonProperty("chat_id")]
+        public long? ChatId { get; set; }
+
+        /// <summary>Active member IDs emitted on legacy chat messages.</summary>
+        [JsonProperty("chat_active")]
+        public List<long> ChatActive { get; set; }
+
+        /// <summary>Total chat member count emitted on legacy chat messages.</summary>
+        [JsonProperty("users_count")]
+        public int? UsersCount { get; set; }
+
+        /// <summary>Chat administrator ID emitted on legacy chat messages.</summary>
+        [JsonProperty("admin_id")]
+        public long? AdminId { get; set; }
+
+        /// <summary>50px chat avatar URL emitted on chat search and legacy message responses.</summary>
+        [JsonProperty("photo_50")]
+        public string Photo50 { get; set; }
+
+        /// <summary>100px chat avatar URL emitted on chat search and legacy message responses.</summary>
+        [JsonProperty("photo_100")]
+        public string Photo100 { get; set; }
+
+        /// <summary>200px chat avatar URL emitted on chat search and legacy message responses.</summary>
+        [JsonProperty("photo_200")]
+        public string Photo200 { get; set; }
     }
 }

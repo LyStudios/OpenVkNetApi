@@ -51,6 +51,18 @@ namespace OpenVkNetApi.Models.Stickers
         [JsonProperty("animation_url")]
         public string AnimationUrl { get; set; }
 
+        /// <summary>Emoji keywords associated with this sticker.</summary>
+        [JsonProperty("emoji")]
+        public string Emoji { get; set; }
+
+        /// <summary>Indicates whether the sticker is animated (for example, Lottie).</summary>
+        [JsonProperty("is_animated")]
+        public bool? IsAnimated { get; set; }
+
+        /// <summary>Animation variants attached to an animated sticker.</summary>
+        [JsonProperty("animations")]
+        public List<StickerAnimation> Animations { get; set; }
+
         /// <summary>
         /// Gets or sets whether the sticker is allowed / available to the user.
         /// </summary>

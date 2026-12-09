@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using OpenVkNetApi.Models.Account;
 using OpenVkNetApi.Models.Users;
 
@@ -56,5 +58,29 @@ namespace OpenVkNetApi.Models.Execute
         /// </summary>
         [JsonProperty("defaultAudioPlayer")]
         public string DefaultAudioPlayer { get; set; }
+
+        /// <summary>Ad stoplist entries (<c>ads_stoplist</c>).</summary>
+        [JsonProperty("ads_stoplist")]
+        public List<JToken> AdsStoplist { get; set; }
+
+        /// <summary>Ad stoplist entries (<c>ads_stop_list</c>, mobile procedure variant).</summary>
+        [JsonProperty("ads_stop_list")]
+        public List<JToken> AdsStopList { get; set; }
+
+        /// <summary>Indicates whether there are new feed items (<c>has_new_items</c>).</summary>
+        [JsonProperty("has_new_items")]
+        public int? HasNewItems { get; set; }
+
+        /// <summary>Whether Vigo telemetry is enabled (<c>use_vigo</c>).</summary>
+        [JsonProperty("use_vigo")]
+        public bool? UseVigo { get; set; }
+
+        /// <summary>Vigo connect timeout in milliseconds.</summary>
+        [JsonProperty("vigo_connect_timeout")]
+        public int? VigoConnectTimeout { get; set; }
+
+        /// <summary>Vigo read timeout in milliseconds.</summary>
+        [JsonProperty("vigo_read_timeout")]
+        public int? VigoReadTimeout { get; set; }
     }
 }

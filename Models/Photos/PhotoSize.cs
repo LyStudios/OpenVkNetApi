@@ -20,6 +20,12 @@ namespace OpenVkNetApi.Models.Photos
         public string Url { get; set; } = null;
 
         /// <summary>
+        /// Legacy alias of <see cref="Url"/> emitted by OpenVK alongside <c>url</c>.
+        /// </summary>
+        [JsonProperty("src")]
+        public string Src { get; set; } = null;
+
+        /// <summary>
         /// The width in pixels. Can be null if the size has not been processed yet.
         /// </summary>
         [JsonProperty("width")]

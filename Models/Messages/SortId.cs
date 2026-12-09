@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 
 namespace OpenVkNetApi.Models.Messages
 {
@@ -8,15 +8,35 @@ namespace OpenVkNetApi.Models.Messages
     public class SortId
     {
         /// <summary>
-        /// The major part of the sort ID, typically representing the conversation or thread.
+        /// Legacy 32-bit view of <see cref="MajorId64"/>.
         /// </summary>
-        [JsonProperty("major_id")]
-        public int MajorId { get; set; }
+        [JsonIgnore]
+        public int MajorId
+        {
+            get => checked((int)MajorId64);
+            set => MajorId64 = value;
+        }
 
         /// <summary>
-        /// The minor part of the sort ID, typically representing the message within the conversation.
+        /// Legacy 32-bit view of <see cref="MinorId64"/>.
+        /// </summary>
+        [JsonIgnore]
+        public int MinorId
+        {
+            get => checked((int)MinorId64);
+            set => MinorId64 = value;
+        }
+
+        /// <summary>
+        /// Full 64-bit major sort ID emitted by OpenVK / OpenVK-IM.
+        /// </summary>
+        [JsonProperty("major_id")]
+        public long MajorId64 { get; set; }
+
+        /// <summary>
+        /// Full 64-bit minor sort ID emitted by OpenVK / OpenVK-IM.
         /// </summary>
         [JsonProperty("minor_id")]
-        public int MinorId { get; set; }
+        public long MinorId64 { get; set; }
     }
 }

@@ -29,6 +29,7 @@ namespace OpenVkNetApi.Models.RequestParameters.Likes
         /// Internal property to control extended information.
         /// </summary>
         [ApiParameter("extended")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
         internal bool Extended { get; set; } = false;
 
         /// <summary>
@@ -47,6 +48,7 @@ namespace OpenVkNetApi.Models.RequestParameters.Likes
         /// True to skip likes from the current user.
         /// </summary>
         [ApiParameter("skip_own")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
         public bool SkipOwn { get; set; } = false;
     }
 }

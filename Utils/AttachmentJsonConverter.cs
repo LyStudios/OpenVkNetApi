@@ -69,6 +69,7 @@ namespace OpenVkNetApi.Utils
         /// <returns>A deserialized <see cref="Attachment"/> or list of <see cref="Attachment"/> objects.</returns>
         public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
         {
+            bool expectsList = objectType == typeof(List<Attachment>);
             if (reader.TokenType == JsonToken.Null) return null;
 
             if (reader.TokenType == JsonToken.StartArray)
@@ -83,16 +84,20 @@ namespace OpenVkNetApi.Utils
                         result.Add(att);
                 }
 
-                return result;
+                return expectsList ? (object)result : (result.Count > 0 ? result[0] : null);
             }
 
             if (reader.TokenType == JsonToken.StartObject)
             {
                 var obj = JObject.Load(reader);
-                return DeserializeAttachment(obj, serializer);
+                var att = DeserializeAttachment(obj, serializer);
+                if (expectsList)
+                    return att != null ? new List<Attachment> { att } : new List<Attachment>();
+
+                return att;
             }
 
-            return objectType == typeof(List<Attachment>) ? (object)new List<Attachment>() : null;
+            return expectsList ? (object)new List<Attachment>() : null;
         }
 
         private static JObject SerializeAttachment(Attachment att, JsonSerializer serializer)
@@ -123,8 +128,14 @@ namespace OpenVkNetApi.Utils
                 case StickerAttachment sticker:
                     payload = sticker.Sticker != null ? JToken.FromObject(sticker.Sticker, serializer) : null;
                     break;
+                case WallAttachment wall:
+                    payload = wall.Wall != null ? JToken.FromObject(wall.Wall, serializer) : null;
+                    break;
+                case GiftAttachment gift:
+                    payload = gift.Gift != null ? JToken.FromObject(gift.Gift, serializer) : null;
+                    break;
                 case UnknownAttachment unknown:
-                    payload = unknown.Raw?[att.Type];
+                    payload = att.Type != null ? unknown.Raw?[att.Type] : null;
                     break;
             }
 
@@ -135,61 +146,85 @@ namespace OpenVkNetApi.Utils
             };
         }
 
+        private static T DeserializePayload<T>(JToken payload, JsonSerializer serializer) where T : class
+        {
+            if (payload is JObject obj)
+                return obj.ToObject<T>(serializer);
+
+            return null;
+        }
+
         private static Attachment DeserializeAttachment(JToken token, JsonSerializer serializer)
         {
-            if (token == null || token.Type == JTokenType.Null) return null;
+            if (!(token is JObject obj)) return null;
 
-            var type = token["type"]?.ToString();
-            if (string.IsNullOrEmpty(type)) return null;
+            var type = obj["type"]?.ToString();
+            if (string.IsNullOrEmpty(type))
+            {
+                if (obj["nid"] != null || (obj["view_url"] != null && obj["title"] != null))
+                {
+                    return new NoteAttachment
+                    {
+                        Type = "note",
+                        Note = obj.ToObject<OpenVkNetApi.Models.Notes.Note>(serializer)
+                    };
+                }
+
+                return null;
+            }
 
             Attachment attachment = null;
             switch (type)
             {
                 case "photo":
                     var photoAtt = new PhotoAttachment { Type = "photo" };
-                    photoAtt.Photo = token["photo"]?.ToObject<OpenVkNetApi.Models.Photos.Photo>(serializer);
+                    photoAtt.Photo = DeserializePayload<OpenVkNetApi.Models.Photos.Photo>(obj["photo"], serializer);
                     attachment = photoAtt;
                     break;
                 case "video":
                     var videoAtt = new VideoAttachment { Type = "video" };
-                    videoAtt.Video = token["video"]?.ToObject<OpenVkNetApi.Models.Video.Video>(serializer);
+                    videoAtt.Video = DeserializePayload<OpenVkNetApi.Models.Video.Video>(obj["video"], serializer);
                     attachment = videoAtt;
                     break;
                 case "doc":
                     var docAtt = new DocumentAttachment { Type = "doc" };
-                    docAtt.Document = token["doc"]?.ToObject<OpenVkNetApi.Models.Docs.Doc>(serializer);
+                    docAtt.Document = DeserializePayload<OpenVkNetApi.Models.Docs.Doc>(obj["doc"], serializer);
                     attachment = docAtt;
                     break;
                 case "audio":
                     var audioAtt = new AudioAttachment { Type = "audio" };
-                    audioAtt.Audio = token["audio"]?.ToObject<OpenVkNetApi.Models.Audio.Audio>(serializer);
+                    audioAtt.Audio = DeserializePayload<OpenVkNetApi.Models.Audio.Audio>(obj["audio"], serializer);
                     attachment = audioAtt;
                     break;
                 case "note":
                     var noteAtt = new NoteAttachment { Type = "note" };
-                    noteAtt.Note = token["note"]?.ToObject<OpenVkNetApi.Models.Notes.Note>(serializer);
+                    noteAtt.Note = DeserializePayload<OpenVkNetApi.Models.Notes.Note>(obj["note"], serializer);
                     attachment = noteAtt;
                     break;
                 case "poll":
                     var pollAtt = new PollAttachment { Type = "poll" };
-                    pollAtt.Poll = token["poll"]?.ToObject<OpenVkNetApi.Models.Polls.Poll>(serializer);
+                    pollAtt.Poll = DeserializePayload<OpenVkNetApi.Models.Polls.Poll>(obj["poll"], serializer);
                     attachment = pollAtt;
                     break;
                 case "sticker":
                     var stickerAtt = new StickerAttachment { Type = "sticker" };
-                    var stickerToken = token["sticker"];
-                    if (stickerToken != null && stickerToken.Type != JTokenType.Null)
+                    var stickerToken = obj["sticker"];
+                    if (stickerToken is JObject stickerObj)
                     {
-                        stickerAtt.Sticker = stickerToken.ToObject<OpenVkNetApi.Models.Stickers.Sticker>(serializer);
+                        stickerAtt.Sticker = stickerObj.ToObject<OpenVkNetApi.Models.Stickers.Sticker>(serializer);
+                    }
+                    else if (stickerToken == null || stickerToken.Type == JTokenType.Null)
+                    {
+                        stickerAtt.Sticker = obj.ToObject<OpenVkNetApi.Models.Stickers.Sticker>(serializer);
                     }
                     else
                     {
-                        stickerAtt.Sticker = token.ToObject<OpenVkNetApi.Models.Stickers.Sticker>(serializer);
+                        stickerAtt.Sticker = null;
                     }
 
                     if (stickerAtt.Sticker != null && stickerAtt.Sticker.EffectiveId == 0)
                     {
-                        var rootStickerId = token["sticker_id"]?.Value<int?>();
+                        var rootStickerId = ResponseJson.TryGetInt(obj["sticker_id"]);
                         if (rootStickerId.HasValue && rootStickerId.Value > 0)
                         {
                             stickerAtt.Sticker.StickerId = rootStickerId.Value;
@@ -197,8 +232,18 @@ namespace OpenVkNetApi.Utils
                     }
                     attachment = stickerAtt;
                     break;
+                case "wall":
+                    var wallAtt = new WallAttachment { Type = "wall" };
+                    wallAtt.Wall = DeserializePayload<OpenVkNetApi.Models.Post>(obj["wall"], serializer);
+                    attachment = wallAtt;
+                    break;
+                case "gift":
+                    var giftAtt = new GiftAttachment { Type = "gift" };
+                    giftAtt.Gift = DeserializePayload<OpenVkNetApi.Models.Gifts.UserGift>(obj["gift"], serializer);
+                    attachment = giftAtt;
+                    break;
                 default:
-                    attachment = new UnknownAttachment { Type = type, Raw = token as JObject };
+                    attachment = new UnknownAttachment { Type = type, Raw = obj };
                     break;
             }
 

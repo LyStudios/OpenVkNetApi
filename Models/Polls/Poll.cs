@@ -68,6 +68,9 @@ namespace OpenVkNetApi.Models.Polls
         [JsonProperty("id")]
         public int Id { get; set; }
 
+        [JsonProperty("poll_id")]
+        private int PollId { set { if (Id == 0) Id = value; } }
+
         /// <summary>
         /// The poll owner's ID.
         /// </summary>

@@ -36,6 +36,7 @@ namespace OpenVkNetApi.Models.RequestParameters.Video
         /// 1 to return extended information about users and groups.
         /// </summary>
         [ApiParameter("extended")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
         public bool Extended { get; set; } = false;
 
         /// <summary>

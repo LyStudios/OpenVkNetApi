@@ -10,7 +10,7 @@ namespace OpenVkNetApi.Utils
     [AttributeUsage(AttributeTargets.Method)]
     public class AllowAnonymousAttribute : Attribute
     {
-        private static HashSet<string> _anonymousMethods;
+        private static volatile HashSet<string> _anonymousMethods;
         private static readonly object _lock = new object();
 
         /// <summary>
@@ -18,6 +18,9 @@ namespace OpenVkNetApi.Utils
         /// </summary>
         public static bool IsAnonymous(string method)
         {
+            if (string.IsNullOrEmpty(method))
+                return false;
+
             if (_anonymousMethods == null)
             {
                 lock (_lock)
@@ -42,7 +45,7 @@ namespace OpenVkNetApi.Utils
                 {
                     if (typeInfo.IsSubclassOf(methodBaseType))
                     {
-                        string category = typeInfo.Name.ToLower();
+                        string category = typeInfo.Name.ToLowerInvariant();
 
                         foreach (var method in typeInfo.AsType().GetRuntimeMethods())
                         {
@@ -59,7 +62,7 @@ namespace OpenVkNetApi.Utils
 
                                     if (methodName.Length > 0)
                                     {
-                                        methodName = char.ToLower(methodName[0]) + methodName.Substring(1);
+                                        methodName = char.ToLowerInvariant(methodName[0]) + methodName.Substring(1);
                                     }
 
                                     result.Add(string.Format("{0}.{1}", category, methodName));

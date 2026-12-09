@@ -51,5 +51,10 @@ namespace OpenVkNetApi.Models.RequestParameters.Groups
         [ApiParameter("extended")]
         [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
         public bool Extended { get; set; } = false;
+
+        /// <summary>Restricts the response to groups with community messages enabled.</summary>
+        [ApiParameter("messages_enabled")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
+        public bool? MessagesEnabled { get; set; }
     }
 }

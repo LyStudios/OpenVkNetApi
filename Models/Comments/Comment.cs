@@ -48,6 +48,19 @@ namespace OpenVkNetApi.Models.Comments
         public List<int> ParentsStack { get; set; }
 
         /// <summary>
+        /// Identifier of the parent comment being replied to, if any.
+        /// </summary>
+        [JsonProperty("reply_to_comment")]
+        public int? ReplyToComment { get; set; }
+
+        /// <summary>
+        /// Top-level likes count emitted alongside <see cref="UserLikes"/> and <see cref="CanLike"/>
+        /// on board and photo comments when <c>need_likes</c> is enabled.
+        /// </summary>
+        [JsonProperty("count")]
+        public int? LikesCount { get; set; }
+
+        /// <summary>
         /// Indicates if the current user has liked this comment.
         /// </summary>
         [JsonProperty("user_likes")]

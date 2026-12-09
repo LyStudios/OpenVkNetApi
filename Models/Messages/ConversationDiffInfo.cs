@@ -19,5 +19,11 @@ namespace OpenVkNetApi.Models.Messages
         /// </summary>
         [JsonProperty("message")]
         public List<Message> Messages { get; set; } = new List<Message>();
+
+        /// <summary>
+        /// Per-conversation delta state (<c>conversation_diff</c>) emitted by <c>messages.getDiff</c>.
+        /// </summary>
+        [JsonProperty("conversation_diff")]
+        public ConversationDiff ConversationDiff { get; set; }
     }
 }

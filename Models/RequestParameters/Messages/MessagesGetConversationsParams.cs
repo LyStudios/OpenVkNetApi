@@ -38,5 +38,9 @@ namespace OpenVkNetApi.Models.RequestParameters.Messages
         /// </summary>
         [ApiParameter("fields")]
         public UserFields Fields { get; set; } = UserFields.None;
+
+        /// <summary>Community ID for messages handled on behalf of a group.</summary>
+        [ApiParameter("group_id")]
+        public long? GroupId { get; set; }
     }
 }

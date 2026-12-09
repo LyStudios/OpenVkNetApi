@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using OpenVkNetApi.Utils;
 
 namespace OpenVkNetApi.Models
 {
@@ -17,6 +18,7 @@ namespace OpenVkNetApi.Models
         /// Indicates if the current user has reposted this resource.
         /// </summary>
         [JsonProperty("user_reposted")]
+        [JsonConverter(typeof(BoolToIntConverter))]
         public bool? UserReposted { get; set; }
     }
 }

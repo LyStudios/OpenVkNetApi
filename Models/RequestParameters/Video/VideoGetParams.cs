@@ -44,5 +44,13 @@ namespace OpenVkNetApi.Models.RequestParameters.Video
         [ApiParameter("extended")]
         [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
         public bool Extended { get; set; } = false;
+
+        /// <summary>Video ID in the legacy form of the request.</summary>
+        [ApiParameter("video_id")]
+        public long? VideoId { get; set; }
+
+        /// <summary>Group ID in the legacy form of the request.</summary>
+        [ApiParameter("gid")]
+        public long? Gid { get; set; }
     }
 }

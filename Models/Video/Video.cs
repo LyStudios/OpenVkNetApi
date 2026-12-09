@@ -70,6 +70,18 @@ namespace OpenVkNetApi.Models.Video
         public int Id { get; set; }
 
         /// <summary>
+        /// Legacy alias of <see cref="Id"/> emitted by OpenVK.
+        /// </summary>
+        [JsonProperty("vid")]
+        public int? Vid { get; set; }
+
+        /// <summary>
+        /// Access key required to reference private, unlisted, or message videos.
+        /// </summary>
+        [JsonProperty("access_key")]
+        public string AccessKey { get; set; }
+
+        /// <summary>
         /// The video owner's ID.
         /// </summary>
         [JsonProperty("owner_id")]
@@ -194,5 +206,23 @@ namespace OpenVkNetApi.Models.Video
         /// </summary>
         [JsonProperty("photo_800")]
         public string Photo800 { get; set; }
+
+        /// <summary>
+        /// Thumbnail URL emitted on wall attachment video payloads.
+        /// </summary>
+        [JsonProperty("thumbnail")]
+        public string Thumbnail { get; set; }
+
+        /// <summary>
+        /// Video link emitted in notification payloads.
+        /// </summary>
+        [JsonProperty("link")]
+        public string Link { get; set; }
+
+        /// <summary>
+        /// Medium preview image URL emitted in legacy API versions.
+        /// </summary>
+        [JsonProperty("image_medium")]
+        public string ImageMedium { get; set; }
     }
 }

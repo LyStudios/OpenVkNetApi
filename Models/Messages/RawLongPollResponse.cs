@@ -12,7 +12,7 @@ namespace OpenVkNetApi.Models.Messages
         /// The new 'ts' (timestamp/sequence number) to be used in the next Long Poll request.
         /// </summary>
         [JsonProperty("ts")]
-        public long Ts { get; set; }
+        public long? Ts { get; set; }
 
         /// <summary>
         /// A list of raw updates received from the Long Poll server.
@@ -27,5 +27,17 @@ namespace OpenVkNetApi.Models.Messages
         /// </summary>
         [JsonProperty("failed")]
         public int? Failed { get; set; }
+
+        /// <summary>Persistent event cursor returned alongside updates when available.</summary>
+        [JsonProperty("pts")]
+        public long? Pts { get; set; }
+
+        /// <summary>Minimum supported Long Poll version when <c>failed = 4</c>.</summary>
+        [JsonProperty("min_version")]
+        public int? MinVersion { get; set; }
+
+        /// <summary>Maximum supported Long Poll version when <c>failed = 4</c>.</summary>
+        [JsonProperty("max_version")]
+        public int? MaxVersion { get; set; }
     }
 }

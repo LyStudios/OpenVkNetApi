@@ -78,5 +78,9 @@ namespace OpenVkNetApi.Models.RequestParameters.Messages
         /// </summary>
         [ApiParameter("group_id")]
         public long? GroupId { get; set; }
+
+        /// <summary>Server value for regenerating the invite link.</summary>
+        [ApiParameter("regenerate_link")]
+        public string RegenerateLink { get; set; }
     }
 }

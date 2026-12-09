@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using OpenVkNetApi.Utils;
 
 namespace OpenVkNetApi.Models.Audio
 {
@@ -12,6 +13,18 @@ namespace OpenVkNetApi.Models.Audio
         /// </summary>
         [JsonProperty("id")]
         public int Id { get; set; }
+
+        /// <summary>
+        /// First name when the broadcaster is a user.
+        /// </summary>
+        [JsonProperty("first_name")]
+        public string FirstName { get; set; }
+
+        /// <summary>
+        /// Last name when the broadcaster is a user.
+        /// </summary>
+        [JsonProperty("last_name")]
+        public string LastName { get; set; }
 
         /// <summary>
         /// The name of the broadcasting user or community.
@@ -29,6 +42,7 @@ namespace OpenVkNetApi.Models.Audio
         /// Indicates if the community is closed.
         /// </summary>
         [JsonProperty("is_closed")]
+        [JsonConverter(typeof(BoolToIntConverter))]
         public bool IsClosed { get; set; }
 
         /// <summary>
@@ -44,6 +58,13 @@ namespace OpenVkNetApi.Models.Audio
         public int IsMember { get; set; }
 
         /// <summary>
+        /// Indicates if the current user is an administrator of the broadcasting community.
+        /// </summary>
+        [JsonProperty("is_admin")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? IsAdmin { get; set; }
+
+        /// <summary>
         /// Indicates if the broadcasting user or community is deactivated.
         /// </summary>
         [JsonProperty("deactivated")]
@@ -53,7 +74,29 @@ namespace OpenVkNetApi.Models.Audio
         /// Indicates if the current user can access the closed community.
         /// </summary>
         [JsonProperty("can_access_closed")]
+        [JsonConverter(typeof(BoolToIntConverter))]
         public bool CanAccessClosed { get; set; }
+
+        /// <summary>
+        /// Indicates whether the current user is blocked by the community.
+        /// </summary>
+        [JsonProperty("is_me_blocked")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? IsMeBlocked { get; set; }
+
+        /// <summary>
+        /// Indicates whether messages from the community are blocked.
+        /// </summary>
+        [JsonProperty("is_messages_blocked")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? IsMessagesBlocked { get; set; }
+
+        /// <summary>
+        /// Indicates whether the current user can message the community.
+        /// </summary>
+        [JsonProperty("can_message")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? CanMessage { get; set; }
 
         /// <summary>
         /// The audio file currently being broadcast.

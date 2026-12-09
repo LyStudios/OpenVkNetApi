@@ -1,5 +1,6 @@
 using Newtonsoft.Json;
 using System.Collections.Generic;
+using OpenVkNetApi.Utils;
 
 namespace OpenVkNetApi.Models.Photos
 {
@@ -13,6 +14,12 @@ namespace OpenVkNetApi.Models.Photos
         /// </summary>
         [JsonProperty("id")]
         public int Id { get; set; }
+
+        /// <summary>
+        /// Legacy alias of <see cref="Id"/> emitted by OpenVK.
+        /// </summary>
+        [JsonProperty("aid")]
+        public int? Aid { get; set; }
 
         /// <summary>
         /// The ID of the photo that is the album's cover.
@@ -60,6 +67,7 @@ namespace OpenVkNetApi.Models.Photos
         /// Indicates if the current user can upload photos to this album.
         /// </summary>
         [JsonProperty("can_upload")]
+        [JsonConverter(typeof(BoolToIntConverter))]
         public bool CanUpload { get; set; }
 
         /// <summary>
@@ -68,12 +76,19 @@ namespace OpenVkNetApi.Models.Photos
         [JsonProperty("thumb_src")]
         public string ThumbSrc { get; set; }
 
+        /// <summary>Privacy setting for viewing the album.</summary>
+        [JsonProperty("privacy")]
+        public int? Privacy { get; set; }
+
+        /// <summary>Privacy setting for album comments.</summary>
         [JsonProperty("privacy_comment")]
         public int? PrivacyComment { get; set; }
 
+        /// <summary>Whether only administrators may upload photos to the album.</summary>
         [JsonProperty("upload_by_admins_only")]
         public int? UploadByAdminsOnly { get; set; }
 
+        /// <summary>Whether comments on photos in the album are disabled.</summary>
         [JsonProperty("comments_disabled")]
         public int? CommentsDisabled { get; set; }
 

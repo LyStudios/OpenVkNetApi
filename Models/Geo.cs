@@ -26,6 +26,18 @@ namespace OpenVkNetApi.Models
         public string Name { get; set; }
 
         /// <summary>
+        /// Latitude value returned by endpoints such as <c>wall.getNearby</c>.
+        /// </summary>
+        [JsonProperty("lat")]
+        public string Lat { get; set; }
+
+        /// <summary>
+        /// Longitude value returned by endpoints such as <c>wall.getNearby</c>.
+        /// </summary>
+        [JsonProperty("lng")]
+        public string Lng { get; set; }
+
+        /// <summary>
         /// Information about the place.
         /// </summary>
         [JsonProperty("place")]

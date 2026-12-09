@@ -43,5 +43,11 @@ namespace OpenVkNetApi.Models.Messages
         /// </summary>
         [JsonProperty("local_id")]
         public long LocalId { get; set; }
+
+        /// <summary>
+        /// Gets or sets whether the current user is already a member of the chat.
+        /// </summary>
+        [JsonProperty("is_member")]
+        public bool IsMember { get; set; }
     }
 }

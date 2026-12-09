@@ -31,5 +31,17 @@ namespace OpenVkNetApi.Models.RequestParameters.Photos
         [ApiParameter("from_group")]
         [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
         public bool FromGroup { get; set; } = false;
+
+        /// <summary>ID of the parent comment.</summary>
+        [ApiParameter("reply_to_comment")]
+        public long? ReplyToComment { get; set; }
+
+        /// <summary>Sticker ID to attach to the comment.</summary>
+        [ApiParameter("sticker_id")]
+        public int? StickerId { get; set; }
+
+        /// <summary>Comma-separated attachment identifiers.</summary>
+        [ApiParameter("attachments")]
+        public string Attachments { get; set; }
     }
 }

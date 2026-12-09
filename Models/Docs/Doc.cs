@@ -15,10 +15,22 @@ namespace OpenVkNetApi.Models.Docs
         public int Id { get; set; }
 
         /// <summary>
-        /// The document owner's ID.
+        /// Legacy alias of <see cref="Id"/> emitted by OpenVK.
+        /// </summary>
+        [JsonProperty("did")]
+        public int? Did { get; set; }
+
+        /// <summary>
+        /// The document owner's ID (may hold a virtual ID on OpenVK; see <see cref="TrueOwnerId"/>).
         /// </summary>
         [JsonProperty("owner_id")]
         public int OwnerId { get; set; }
+
+        /// <summary>
+        /// Real owner ID of the document in OpenVK (or <c>0</c> if hidden).
+        /// </summary>
+        [JsonProperty("true_owner_id")]
+        public int? TrueOwnerId { get; set; }
 
         /// <summary>
         /// The document title.

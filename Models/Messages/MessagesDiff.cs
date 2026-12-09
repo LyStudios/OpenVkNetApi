@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using OpenVkNetApi.Models.Groups;
 using OpenVkNetApi.Models.Users;
 
@@ -63,5 +64,13 @@ namespace OpenVkNetApi.Models.Messages
         /// </summary>
         [JsonProperty("credentials")]
         public LongPollServerInfo Credentials { get; set; }
+
+        /// <summary>Contact entries returned by <c>messages.getDiff</c>.</summary>
+        [JsonProperty("contacts")]
+        public List<JToken> Contacts { get; set; } = new List<JToken>();
+
+        /// <summary>Changed/deleted object metadata returned by <c>messages.getDiff</c>.</summary>
+        [JsonProperty("changed_objects")]
+        public MessagesDiffChangedObjects ChangedObjects { get; set; }
     }
 }

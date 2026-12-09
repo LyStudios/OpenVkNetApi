@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace OpenVkNetApi.Models.Account
 {
@@ -16,8 +17,17 @@ namespace OpenVkNetApi.Models.Account
         /// <summary>
         /// Whether notification sound is enabled.
         /// </summary>
-        [JsonProperty("sound")]
+        [JsonIgnore]
         public int? Sound { get; set; }
+
+        [JsonProperty("sound")]
+        private JToken WireSound
+        {
+            get => Sound.HasValue ? new JValue(Sound.Value) : null;
+            set => Sound = value?.Type == JTokenType.Boolean
+                ? (value.Value<bool>() ? 1 : 0)
+                : value?.Value<int?>();
+        }
 
         /// <summary>
         /// Additional granular push notification settings.

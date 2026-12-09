@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using OpenVkNetApi.Models.Groups;
 using OpenVkNetApi.Models.Users;
 
@@ -51,5 +52,13 @@ namespace OpenVkNetApi.Models.Execute
         /// </summary>
         [JsonProperty("groups")]
         public List<Group> Groups { get; set; }
+
+        /// <summary>User newsfeed lists returned inside <c>execute.getUserInfo</c>.</summary>
+        [JsonProperty("lists")]
+        public List<JToken> Lists { get; set; }
+
+        /// <summary>Enabled newsfeed sections returned inside <c>execute.getUserInfo</c>.</summary>
+        [JsonProperty("sections")]
+        public List<JToken> Sections { get; set; }
     }
 }

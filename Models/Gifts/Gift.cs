@@ -13,6 +13,10 @@ namespace OpenVkNetApi.Models.Gifts
         [JsonProperty("id")]
         public int Id { get; set; }
 
+        /// <summary>Associated sticker pack product ID, if the gift grants a sticker pack.</summary>
+        [JsonProperty("stickers_product_id")]
+        public int? StickersProductId { get; set; }
+
         /// <summary>
         /// The URL of the 256x256px thumbnail.
         /// </summary>

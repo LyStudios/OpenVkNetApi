@@ -71,5 +71,10 @@ namespace OpenVkNetApi.Models.RequestParameters.Newsfeed
         [ApiParameter("with_alien_wall_posts")]
         [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
         public bool WithAlienWallPosts { get; set; } = false;
+
+        /// <summary>Includes NSFW posts when supported by the instance.</summary>
+        [ApiParameter("return_nsfw")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
+        public bool? ReturnNsfw { get; set; }
     }
 }

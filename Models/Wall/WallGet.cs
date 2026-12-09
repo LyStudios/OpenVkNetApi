@@ -39,5 +39,11 @@ namespace OpenVkNetApi.Models.Wall
         /// </summary>
         [JsonProperty("next_from")]
         public string NextFrom { get; set; }
+
+        /// <summary>
+        /// Nearby posts returned by <c>wall.getNearby</c> when the server responds with a flat array of nearby post entries.
+        /// </summary>
+        [JsonIgnore]
+        public List<WallNearbyPost> NearbyPosts { get; set; }
     }
 }

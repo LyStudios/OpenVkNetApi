@@ -56,5 +56,10 @@ namespace OpenVkNetApi.Models.RequestParameters.Photos
         /// </summary>
         [ApiParameter("limit")]
         public int? Limit { get; set; } = null;
+
+        /// <summary>Reverses the order of the returned photos.</summary>
+        [ApiParameter("rev")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
+        public bool? Rev { get; set; }
     }
 }

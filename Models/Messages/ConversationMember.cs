@@ -42,5 +42,11 @@ namespace OpenVkNetApi.Models.Messages
         /// </summary>
         [JsonProperty("is_moderator")]
         public bool IsModerator { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the current user can kick this member from the chat.
+        /// </summary>
+        [JsonProperty("can_kick")]
+        public bool CanKick { get; set; }
     }
 }

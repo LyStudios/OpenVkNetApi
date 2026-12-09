@@ -48,5 +48,13 @@ namespace OpenVkNetApi.Models.Comments
         /// </summary>
         [JsonProperty("is_from_post_author")]
         public bool? IsFromPostAuthor { get; set; }
+
+        /// <summary>Legacy alias of <see cref="Comment.ReplyToComment"/> emitted on wall comments.</summary>
+        [JsonProperty("reply_to_cid")]
+        public int? ReplyToCid { get; set; }
+
+        /// <summary>Identifier of the user whose comment is being replied to.</summary>
+        [JsonProperty("reply_to_uid")]
+        public int? ReplyToUid { get; set; }
     }
 }

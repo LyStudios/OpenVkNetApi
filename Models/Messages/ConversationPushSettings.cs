@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using OpenVkNetApi.Utils;
 
 namespace OpenVkNetApi.Models.Messages
 {
@@ -24,5 +25,12 @@ namespace OpenVkNetApi.Models.Messages
         /// </summary>
         [JsonProperty("no_sound")]
         public bool NoSound { get; set; }
+
+        /// <summary>
+        /// Gets or sets whether sound is enabled for notifications (emitted as <c>bool</c> or <c>1</c>/<c>0</c>).
+        /// </summary>
+        [JsonProperty("sound")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? Sound { get; set; }
     }
 }

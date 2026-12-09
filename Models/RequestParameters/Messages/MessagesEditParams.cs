@@ -36,5 +36,22 @@ namespace OpenVkNetApi.Models.RequestParameters.Messages
         /// </summary>
         [ApiParameter("peer_id")]
         public long PeerId { get; set; } = 0;
+
+        /// <summary>Preserves forwarded messages when editing.</summary>
+        [ApiParameter("keep_forward_messages")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
+        public bool? KeepForwardMessages { get; set; }
+
+        /// <summary>Community ID for a community conversation.</summary>
+        [ApiParameter("group_id")]
+        public long? GroupId { get; set; }
+
+        /// <summary>Recipient screen name.</summary>
+        [ApiParameter("domain")]
+        public string Domain { get; set; }
+
+        /// <summary>User ID for a direct conversation.</summary>
+        [ApiParameter("user_id")]
+        public long? UserId { get; set; }
     }
 }

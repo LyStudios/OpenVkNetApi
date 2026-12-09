@@ -57,5 +57,17 @@ namespace OpenVkNetApi.Models.RequestParameters.Messages
         /// </summary>
         [ApiParameter("fields")]
         public UserFields Fields { get; set; } = UserFields.None;
+
+        /// <summary>Community ID for messages handled on behalf of a group.</summary>
+        [ApiParameter("group_id")]
+        public long? GroupId { get; set; }
+
+        /// <summary>Chat ID for retrieving chat history.</summary>
+        [ApiParameter("chat_id")]
+        public long? ChatId { get; set; }
+
+        /// <summary>Maximum message preview length.</summary>
+        [ApiParameter("preview_length")]
+        public int? PreviewLength { get; set; }
     }
 }

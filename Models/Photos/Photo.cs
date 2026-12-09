@@ -24,6 +24,12 @@ namespace OpenVkNetApi.Models.Photos
         public int Id { get; set; }
 
         /// <summary>
+        /// Gets or sets the access key for private photos (required for message attachments).
+        /// </summary>
+        [JsonProperty("access_key")]
+        public string AccessKey { get; set; }
+
+        /// <summary>
         /// Legacy album identifier.
         /// Prefer <see cref="AlbumId"/> when available.
         /// </summary>
@@ -237,5 +243,11 @@ namespace OpenVkNetApi.Models.Photos
         [JsonProperty("user_likes")]
         [JsonConverter(typeof(BoolToIntConverter))]
         public bool? UserLikes { get; set; }
+
+        /// <summary>
+        /// Tag collection attached to the photo when returned inside wall/comment attachments.
+        /// </summary>
+        [JsonProperty("tags")]
+        public Collection<PhotoTag> Tags { get; set; }
     }
 }

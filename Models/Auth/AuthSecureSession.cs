@@ -25,6 +25,10 @@ namespace OpenVkNetApi.Models.Auth
         [JsonProperty("user_id")]
         public int UserId { get; set; }
 
+        /// <summary>Legacy user ID alias (<c>mid</c>) emitted by <c>auth.getSessionSecure</c>.</summary>
+        [JsonProperty("mid")]
+        public int Mid { get; set; }
+
         /// <summary>
         /// Session / token string.
         /// </summary>

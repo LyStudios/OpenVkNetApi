@@ -50,5 +50,9 @@ namespace OpenVkNetApi.Models.RequestParameters.Wall
         [ApiParameter("rss")]
         [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
         public bool Rss { get; set; } = false;
+
+        /// <summary>Year of the wall archive to retrieve.</summary>
+        [ApiParameter("archive_year")]
+        public int? ArchiveYear { get; set; }
     }
 }

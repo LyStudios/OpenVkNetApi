@@ -29,6 +29,15 @@ namespace OpenVkNetApi.Models.RequestParameters.Board
         /// True if the comment is published on behalf of the group.
         /// </summary>
         [ApiParameter("from_group")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
         public bool FromGroup { get; set; } = true;
+
+        /// <summary>Sticker ID to attach to the comment.</summary>
+        [ApiParameter("sticker_id")]
+        public int? StickerId { get; set; }
+
+        /// <summary>Comma-separated attachment identifiers.</summary>
+        [ApiParameter("attachments")]
+        public string Attachments { get; set; }
     }
 }

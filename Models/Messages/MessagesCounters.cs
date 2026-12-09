@@ -49,5 +49,29 @@ namespace OpenVkNetApi.Models.Messages
         /// </summary>
         [JsonProperty("messages_folders")]
         public List<FolderCounter> Folders { get; set; } = new List<FolderCounter>();
+
+        /// <summary>Unread business notifications count.</summary>
+        [JsonProperty("business_notify")]
+        public int BusinessNotify { get; set; }
+
+        /// <summary>Total business notifications count.</summary>
+        [JsonProperty("business_notify_all")]
+        public int BusinessNotifyAll { get; set; }
+
+        /// <summary>Total archived conversations count.</summary>
+        [JsonProperty("messages_archive")]
+        public int MessagesArchive { get; set; }
+
+        /// <summary>Unread archived conversations count.</summary>
+        [JsonProperty("messages_archive_unread")]
+        public int MessagesArchiveUnread { get; set; }
+
+        /// <summary>Unread unmuted archived conversations count.</summary>
+        [JsonProperty("messages_archive_unread_unmuted")]
+        public int MessagesArchiveUnreadUnmuted { get; set; }
+
+        /// <summary>Unread mentions count inside archived conversations.</summary>
+        [JsonProperty("messages_archive_mentions_count")]
+        public int MessagesArchiveMentionsCount { get; set; }
     }
 }

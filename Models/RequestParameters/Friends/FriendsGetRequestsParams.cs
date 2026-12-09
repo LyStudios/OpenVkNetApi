@@ -46,5 +46,15 @@ namespace OpenVkNetApi.Models.RequestParameters.Friends
         [ApiParameter("suggested")]
         [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
         public bool Suggested { get; set; } = false;
+
+        /// <summary>Requests the messages associated with friend requests.</summary>
+        [ApiParameter("need_messages")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
+        public bool? NeedMessages { get; set; }
+
+        /// <summary>Requests information about mutual friends.</summary>
+        [ApiParameter("need_mutual")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
+        public bool? NeedMutual { get; set; }
     }
 }

@@ -8,7 +8,7 @@ namespace OpenVkNetApi.Models.Friends
     public class FriendStatus
     {
         /// <summary>
-        /// The friendship status code. 
+        /// The friendship status code.
         /// 0 - not a friend, 1 - friend request sent, 2 - incoming friend request, 3 - friend.
         /// </summary>
         [JsonProperty("friend_status")]

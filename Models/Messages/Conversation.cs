@@ -106,5 +106,11 @@ namespace OpenVkNetApi.Models.Messages
         /// </summary>
         [JsonProperty("unread_count")]
         public int? UnreadCount { get; set; }
+
+        /// <summary>
+        /// Pinned message attached directly to a direct or community conversation (for group chats, see <see cref="ChatSettings.PinnedMessage"/>).
+        /// </summary>
+        [JsonProperty("pinned_message")]
+        public Message PinnedMessage { get; set; }
     }
 }

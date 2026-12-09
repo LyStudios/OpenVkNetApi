@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using OpenVkNetApi.Utils;
 using System.Collections.Generic;
 
 namespace OpenVkNetApi.Models.Groups
@@ -18,7 +19,47 @@ namespace OpenVkNetApi.Models.Groups
         /// Indicates if the current user is a member of the group.
         /// </summary>
         [JsonProperty("is_member")]
+        [JsonConverter(typeof(BoolToIntConverter))]
         public bool? IsMember { get; set; }
+
+        /// <summary>
+        /// Indicates if the current user is an administrator of the group.
+        /// </summary>
+        [JsonProperty("is_admin")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? IsAdmin { get; set; }
+
+        /// <summary>
+        /// Deactivation reason if the group is deactivated, or <c>null</c> for active groups.
+        /// </summary>
+        [JsonProperty("deactivated")]
+        [JsonConverter(typeof(DeactivatedConverter))]
+        public string Deactivated { get; set; }
+
+        /// <summary>
+        /// Indicates whether the current user is blocked by the community.
+        /// </summary>
+        [JsonProperty("is_me_blocked")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? IsMeBlocked { get; set; }
+
+        /// <summary>
+        /// Indicates whether messages from the community are blocked.
+        /// </summary>
+        [JsonProperty("is_messages_blocked")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? IsMessagesBlocked { get; set; }
+
+        /// <summary>
+        /// Indicates whether the current user can send messages to the community.
+        /// </summary>
+        [JsonProperty("can_message")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? CanMessage { get; set; }
+
+        /// <summary>The current user's membership status when requested.</summary>
+        [JsonProperty("member_status")]
+        public int? MemberStatus { get; set; }
 
         /// <summary>
         /// Indicates if the group is verified.
@@ -133,5 +174,49 @@ namespace OpenVkNetApi.Models.Groups
         /// </summary>
         [JsonProperty("photo_max")]
         public string PhotoMax { get; set; }
+
+        /// <summary>Legacy alias of <see cref="Photo50"/> emitted by OpenVK.</summary>
+        [JsonProperty("photo")]
+        public string Photo { get; set; }
+
+        /// <summary>Legacy alias of <see cref="Photo100"/> emitted by OpenVK.</summary>
+        [JsonProperty("photo_medium")]
+        public string PhotoMedium { get; set; }
+
+        /// <summary>Legacy alias of <see cref="Photo200"/> emitted by OpenVK.</summary>
+        [JsonProperty("photo_big")]
+        public string PhotoBig { get; set; }
+
+        /// <summary>Identifier of the community's main photo.</summary>
+        [JsonProperty("photo_id")]
+        public string PhotoId { get; set; }
+
+        /// <summary>Pretty photo ID with access key (<c>photo_pid</c>) emitted by OpenVK.</summary>
+        [JsonProperty("photo_pid")]
+        public string PhotoPid { get; set; }
+
+        /// <summary>Main wiki page name of the community.</summary>
+        [JsonProperty("wiki_page")]
+        public string WikiPage { get; set; }
+
+        /// <summary>Status text of the community.</summary>
+        [JsonProperty("status")]
+        public string Status { get; set; }
+
+        /// <summary>Numeric city ID associated with the community.</summary>
+        [JsonProperty("city")]
+        public int? City { get; set; }
+
+        /// <summary>Numeric country ID associated with the community.</summary>
+        [JsonProperty("country")]
+        public int? Country { get; set; }
+
+        /// <summary>Section counters for the community when <c>fields=counters</c> is requested.</summary>
+        [JsonProperty("counters")]
+        public GroupCounters Counters { get; set; }
+
+        /// <summary>Event finish date in Unix time (or <c>0</c>).</summary>
+        [JsonProperty("finish_date")]
+        public long? FinishDate { get; set; }
     }
 }

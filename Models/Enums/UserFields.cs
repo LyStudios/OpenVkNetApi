@@ -248,5 +248,29 @@ namespace OpenVkNetApi.Models.Enums
         /// </summary>
         [Description("can_send_friend_request")]
         CanSendFriendRequest = 1L << 46,
+        /// <summary>The user's country.</summary>
+        [Description("country")]
+        Country = 1L << 47,
+        /// <summary>The user's relationship status and partner.</summary>
+        [Description("relation")]
+        Relation = 1L << 48,
+        /// <summary>The user's phone numbers.</summary>
+        [Description("contacts")]
+        Contacts = 1L << 49,
+        /// <summary>The user's university and graduation info.</summary>
+        [Description("education")]
+        Education = 1L << 50,
+        /// <summary>The user's hometown.</summary>
+        [Description("home_town")]
+        HomeTown = 1L << 51,
+        /// <summary>Whether current user can invite this user.</summary>
+        [Description("can_invite")]
+        CanInvite = 1L << 52,
+        /// <summary>Whether current user can see this user's audio library.</summary>
+        [Description("can_see_audio")]
+        CanSeeAudio = 1L << 53,
+        /// <summary>Whether this user is a friend of the current user.</summary>
+        [Description("is_friend")]
+        IsFriend = 1L << 54,
     }
 }

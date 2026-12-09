@@ -7,6 +7,9 @@ namespace OpenVkNetApi.Models.Ovk
     /// </summary>
     public class OvkAboutInstanceLink
     {
+        private string _name;
+        private string _title;
+
         /// <summary>
         /// The URL of the link.
         /// </summary>
@@ -14,9 +17,33 @@ namespace OpenVkNetApi.Models.Ovk
         public string Url { get; set; }
 
         /// <summary>
-        /// The title or description of the link.
+        /// The display name of the link emitted by OpenVK as <c>name</c>.
+        /// </summary>
+        [JsonProperty("name")]
+        public string Name
+        {
+            get => _name ?? _title;
+            set
+            {
+                _name = value;
+                if (!string.IsNullOrEmpty(value) && string.IsNullOrEmpty(_title))
+                    _title = value;
+            }
+        }
+
+        /// <summary>
+        /// The title or description of the link (synchronized with <see cref="Name"/> for backwards compatibility).
         /// </summary>
         [JsonProperty("title")]
-        public string Title { get; set; }
+        public string Title
+        {
+            get => _title ?? _name;
+            set
+            {
+                _title = value;
+                if (!string.IsNullOrEmpty(value) && string.IsNullOrEmpty(_name))
+                    _name = value;
+            }
+        }
     }
 }

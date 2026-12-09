@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using OpenVkNetApi.Utils;
 using System.Collections.Generic;
 
 namespace OpenVkNetApi.Models.Users
@@ -12,18 +13,21 @@ namespace OpenVkNetApi.Models.Users
         /// Indicates if the user's profile is closed.
         /// </summary>
         [JsonProperty("is_closed")]
+        [JsonConverter(typeof(BoolToIntConverter))]
         public bool? IsClosed { get; set; }
 
         /// <summary>
         /// Indicates if the current user can access the closed profile.
         /// </summary>
         [JsonProperty("can_access_closed")]
+        [JsonConverter(typeof(BoolToIntConverter))]
         public bool? CanAccessClosed { get; set; }
 
         /// <summary>
-        /// A string indicating if the account is deactivated (e.g., "deleted", "banned").
+        /// A string indicating if the account is deactivated (e.g., "deleted", "banned"), or <c>null</c> for active users.
         /// </summary>
         [JsonProperty("deactivated")]
+        [JsonConverter(typeof(DeactivatedConverter))]
         public string Deactivated { get; set; }
 
         /// <summary>
@@ -36,6 +40,7 @@ namespace OpenVkNetApi.Models.Users
         /// Indicates if the user is currently online.
         /// </summary>
         [JsonProperty("online")]
+        [JsonConverter(typeof(BoolToIntConverter))]
         public bool? Online { get; set; }
 
         /// <summary>
@@ -48,12 +53,14 @@ namespace OpenVkNetApi.Models.Users
         /// Indicates if the user's profile is verified.
         /// </summary>
         [JsonProperty("verified")]
+        [JsonConverter(typeof(BoolToIntConverter))]
         public bool? Verified { get; set; }
 
         /// <summary>
         /// Indicates if the user has a profile photo.
         /// </summary>
         [JsonProperty("has_photo")]
+        [JsonConverter(typeof(BoolToIntConverter))]
         public bool? HasPhoto { get; set; }
 
         /// <summary>
@@ -61,6 +68,12 @@ namespace OpenVkNetApi.Models.Users
         /// </summary>
         [JsonProperty("city")]
         public City City { get; set; }
+
+        /// <summary>
+        /// The user's country.
+        /// </summary>
+        [JsonProperty("country")]
+        public Country Country { get; set; }
 
         /// <summary>
         /// The "About Me" section of the user's profile.
@@ -229,6 +242,126 @@ namespace OpenVkNetApi.Models.Users
         /// </summary>
         [JsonProperty("photo_id")]
         public string PhotoId { get; set; }
+
+        /// <summary>
+        /// Pretty photo ID with access key (<c>photo_pid</c>) emitted by OpenVK when <c>photo_id</c> is requested.
+        /// </summary>
+        [JsonProperty("photo_pid")]
+        public string PhotoPid { get; set; }
+
+        /// <summary>
+        /// Base URL of the user's profile photo emitted by OpenVK.
+        /// </summary>
+        [JsonProperty("photo_base")]
+        public string PhotoBase { get; set; }
+
+        /// <summary>Relationship status code.</summary>
+        [JsonProperty("relation")]
+        public int? Relation { get; set; }
+
+        /// <summary>Identifier of the user's relationship partner, when specified.</summary>
+        [JsonProperty("relation_partner_id")]
+        public long? RelationPartnerId { get; set; }
+
+        /// <summary>First name of the user's relationship partner, when specified.</summary>
+        [JsonProperty("relation_partner_first_name")]
+        public string RelationPartnerFirstName { get; set; }
+
+        /// <summary>Last name of the user's relationship partner, when specified.</summary>
+        [JsonProperty("relation_partner_last_name")]
+        public string RelationPartnerLastName { get; set; }
+
+        /// <summary>User's mobile phone number when <c>contacts</c> is requested.</summary>
+        [JsonProperty("mobile_phone")]
+        public string MobilePhone { get; set; }
+
+        /// <summary>User's home phone number when <c>contacts</c> is requested.</summary>
+        [JsonProperty("home_phone")]
+        public string HomePhone { get; set; }
+
+        /// <summary>University name when <c>education</c> is requested.</summary>
+        [JsonProperty("university_name")]
+        public string UniversityName { get; set; }
+
+        /// <summary>Graduation year string when <c>education</c> is requested.</summary>
+        [JsonProperty("graduation")]
+        public string Graduation { get; set; }
+
+        /// <summary>User's hometown when <c>home_town</c> is requested.</summary>
+        [JsonProperty("home_town")]
+        public string HomeTown { get; set; }
+
+        /// <summary>Whether the current user can send private messages to this user.</summary>
+        [JsonProperty("can_write_private_message")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? CanWritePrivateMessage { get; set; }
+
+        /// <summary>Whether the current user can invite this user.</summary>
+        [JsonProperty("can_invite")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? CanInvite { get; set; }
+
+        /// <summary>Whether the current user can post on this user's wall.</summary>
+        [JsonProperty("can_post")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? CanPost { get; set; }
+
+        /// <summary>Whether the current user can view all posts on this user's wall.</summary>
+        [JsonProperty("can_see_all_posts")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? CanSeeAllPosts { get; set; }
+
+        /// <summary>Whether the current user can view this user's audio library.</summary>
+        [JsonProperty("can_see_audio")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? CanSeeAudio { get; set; }
+
+        /// <summary>Whether the current user can send a friend request to this user.</summary>
+        [JsonProperty("can_send_friend_request")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? CanSendFriendRequest { get; set; }
+
+        /// <summary>Whether this user is a friend of the current user.</summary>
+        [JsonProperty("is_friend")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? IsFriend { get; set; }
+
+        /// <summary>Phone string returned inside <c>auth.getExchangeTokensInfo</c> profiles.</summary>
+        [JsonProperty("phone")]
+        public string Phone { get; set; }
+
+        /// <summary>Whether the account is banned (returned inside <c>auth.getExchangeTokensInfo</c>).</summary>
+        [JsonProperty("is_banned")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? IsBanned { get; set; }
+
+        /// <summary>Whether the account is permanently banned (returned inside <c>auth.getExchangeTokensInfo</c>).</summary>
+        [JsonProperty("is_banned_forever")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? IsBannedForever { get; set; }
+
+        /// <summary>Whether the account is flagged as celebrity (returned inside <c>auth.getExchangeTokensInfo</c>).</summary>
+        [JsonProperty("is_celebrity")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? IsCelebrity { get; set; }
+
+        /// <summary>Whether the account is deactivated (returned inside <c>auth.getExchangeTokensInfo</c>).</summary>
+        [JsonProperty("is_deactivated")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? IsDeactivated { get; set; }
+
+        /// <summary>Whether the account is verified (returned inside <c>auth.getExchangeTokensInfo</c>).</summary>
+        [JsonProperty("is_verified")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? IsVerified { get; set; }
+
+        /// <summary>Account security level returned inside <c>auth.getExchangeTokensInfo</c>.</summary>
+        [JsonProperty("account_security_level")]
+        public int? AccountSecurityLevel { get; set; }
+
+        /// <summary>Age group indicator returned inside <c>auth.getExchangeTokensInfo</c>.</summary>
+        [JsonProperty("age_group")]
+        public int? AgeGroup { get; set; }
 
         /// <summary>
         /// Entity model type string (e.g. "user").

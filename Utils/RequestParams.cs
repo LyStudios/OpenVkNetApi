@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Globalization;
 using System.Reflection;
 
 namespace OpenVkNetApi.Utils
@@ -23,40 +24,35 @@ namespace OpenVkNetApi.Utils
         {
             if (value == null) return this;
 
-            if (value is Enum e && e.GetType().GetTypeInfo().IsDefined(typeof(FlagsAttribute), false))
-            {
-                long valLong = Convert.ToInt64(e);
-                if (valLong != 0)
-                {
-                    string str = EnumHelper.GetEnumFlagsDescription(e);
-                    if (!string.IsNullOrEmpty(str))
-                    {
-                        _parameters[key] = str;
-                    }
-                }
-                return this;
-            }
-
-            if (value is IEnumerable<int> intList)
-            {
-                var s = string.Join(",", intList);
-                if (!string.IsNullOrEmpty(s)) _parameters[key] = s;
-                return this;
-            }
-
-            if (value is IEnumerable<string> strList)
-            {
-                var s = string.Join(",", strList);
-                if (!string.IsNullOrEmpty(s)) _parameters[key] = s;
-                return this;
-            }
-
-            string stringVal = value.ToString();
+            string stringVal = FormatValue(value);
             if (!string.IsNullOrEmpty(stringVal))
             {
                 _parameters[key] = stringVal;
             }
             return this;
+        }
+
+        internal RequestParams AddAllowEmpty(string key, string value)
+        {
+            if (value != null)
+                _parameters[key] = value;
+
+            return this;
+        }
+
+        private static string FormatValue(object value)
+        {
+            if (value is bool boolean)
+                return boolean ? "1" : "0";
+            if (value is Enum flags && flags.GetType().GetTypeInfo().IsDefined(typeof(FlagsAttribute), false))
+                return EnumHelper.GetEnumFlagsDescription(flags);
+            if (value is IEnumerable<int> integers)
+                return string.Join(",", integers.Select(number => number.ToString(CultureInfo.InvariantCulture)));
+            if (value is IEnumerable<long> longs)
+                return string.Join(",", longs.Select(number => number.ToString(CultureInfo.InvariantCulture)));
+            if (value is IEnumerable<string> strings)
+                return string.Join(",", strings);
+            return System.Convert.ToString(value, CultureInfo.InvariantCulture);
         }
 
         /// <summary>
@@ -67,14 +63,22 @@ namespace OpenVkNetApi.Utils
         {
             if (flags != null)
             {
-                long valLong = Convert.ToInt64(flags);
-                if (valLong != 0)
+                if (flags.GetType().GetTypeInfo().IsDefined(typeof(FlagsAttribute), false))
                 {
-                    string str = EnumHelper.GetEnumFlagsDescription(flags);
-                    if (!string.IsNullOrEmpty(str))
+                    if (EnumHelper.ToUInt64(flags) != 0)
                     {
-                        _parameters[key] = str;
+                        string str = EnumHelper.GetEnumFlagsDescription(flags);
+                        if (!string.IsNullOrEmpty(str))
+                        {
+                            _parameters[key] = str;
+                        }
                     }
+                }
+                else
+                {
+                    string str = Convert.ToString(flags, CultureInfo.InvariantCulture);
+                    if (!string.IsNullOrEmpty(str))
+                        _parameters[key] = str;
                 }
             }
             return this;
@@ -94,12 +98,17 @@ namespace OpenVkNetApi.Utils
         public static Dictionary<string, string> FromObject(object obj)
         {
             var dictionary = new Dictionary<string, string>();
+            if (obj == null)
+                return dictionary;
+
             var type = obj.GetType();
 
             if (!_propertyCache.TryGetValue(type, out var properties))
             {
-                properties = type.GetTypeInfo().DeclaredProperties
-                                 .Where(p => p.GetCustomAttribute<ApiIgnoreAttribute>() == null)
+                properties = type.GetRuntimeProperties()
+                                 .Where(p => p.GetMethod != null && p.GetMethod.IsPublic && !p.GetMethod.IsStatic &&
+                                             p.GetIndexParameters().Length == 0 &&
+                                             p.GetCustomAttribute<ApiIgnoreAttribute>() == null)
                                  .ToList();
                 _propertyCache[type] = properties;
             }
@@ -114,26 +123,15 @@ namespace OpenVkNetApi.Utils
 
                 var formatAttr = prop.GetCustomAttribute<ApiParameterFormatAttribute>();
                 string stringValue;
-
-                var propTypeInfo = prop.PropertyType.GetTypeInfo();
-                if (propTypeInfo.IsEnum && propTypeInfo.IsDefined(typeof(FlagsAttribute), false))
+                if (formatAttr?.Format == ParameterFormat.IntegerFromBool)
                 {
-                    stringValue = EnumHelper.GetEnumFlagsDescription((Enum)value);
+                    if (!(value is bool boolean))
+                        continue;
+                    stringValue = boolean ? "1" : "0";
                 }
                 else
                 {
-                    switch (formatAttr?.Format)
-                    {
-                        case ParameterFormat.IntegerFromBool:
-                            if (value is bool bInt)
-                                stringValue = bInt ? "1" : "0";
-                            else continue;
-                            break;
-
-                        default: // Handles .ToString() for most types
-                            stringValue = value.ToString();
-                            break;
-                    }
+                    stringValue = FormatValue(value);
                 }
 
                 if (!string.IsNullOrEmpty(stringValue))

@@ -14,6 +14,9 @@ namespace OpenVkNetApi.Models.Wall
         [JsonProperty("comment_id")]
         public int CommentId { get; set; }
 
+        [JsonProperty("cid")]
+        private int Cid { set { if (CommentId == 0) CommentId = value; } }
+
         /// <summary>
         /// A stack of parent comment IDs for replies. Currently always empty in PHP.
         /// </summary>

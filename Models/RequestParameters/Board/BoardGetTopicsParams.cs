@@ -35,6 +35,7 @@ namespace OpenVkNetApi.Models.RequestParameters.Board
         /// True to return extended information.
         /// </summary>
         [ApiParameter("extended")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
         public bool Extended { get; set; } = false;
 
         /// <summary>

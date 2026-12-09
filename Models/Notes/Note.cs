@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using OpenVkNetApi.Utils;
 
 namespace OpenVkNetApi.Models.Notes
 {
@@ -12,6 +13,9 @@ namespace OpenVkNetApi.Models.Notes
         /// </summary>
         [JsonProperty("id")]
         public int Id { get; set; }
+
+        [JsonProperty("nid")]
+        private int Nid { set { if (Id == 0) Id = value; } }
 
         /// <summary>
         /// The note owner's ID.
@@ -42,6 +46,13 @@ namespace OpenVkNetApi.Models.Notes
         /// </summary>
         [JsonProperty("comments")]
         public int Comments { get; set; }
+
+        /// <summary>
+        /// Indicates whether the current user can post comments on the note.
+        /// </summary>
+        [JsonProperty("can_comment")]
+        [JsonConverter(typeof(BoolToIntConverter))]
+        public bool? CanComment { get; set; }
 
         /// <summary>
         /// The URL to view the note.

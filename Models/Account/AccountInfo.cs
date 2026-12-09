@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace OpenVkNetApi.Models.Account
 {
@@ -80,5 +81,29 @@ namespace OpenVkNetApi.Models.Account
         /// </summary>
         [JsonProperty("music_available")]
         public bool? MusicAvailable { get; set; }
+
+        /// <summary>Phone number string returned by <c>account.getInfo</c>.</summary>
+        [JsonProperty("phone")]
+        public string Phone { get; set; }
+
+        /// <summary>Link redirects payload string returned by <c>account.getInfo</c>.</summary>
+        [JsonProperty("link_redirects")]
+        public string LinkRedirects { get; set; }
+
+        /// <summary>Support URL returned inside <c>execute.getUserInfo</c>.</summary>
+        [JsonProperty("support_url")]
+        public string SupportUrl { get; set; }
+
+        /// <summary>Peer-to-peer transfer settings returned inside <c>execute.getUserInfo</c>.</summary>
+        [JsonProperty("money_p2p_params")]
+        public JObject MoneyP2pParams { get; set; }
+
+        /// <summary>Audio advertising limits returned inside <c>execute.getUserInfo</c>.</summary>
+        [JsonProperty("audio_ads")]
+        public JObject AudioAds { get; set; }
+
+        /// <summary>Client profiler settings returned inside <c>execute.getUserInfo</c>.</summary>
+        [JsonProperty("profiler_settings")]
+        public JObject ProfilerSettings { get; set; }
     }
 }

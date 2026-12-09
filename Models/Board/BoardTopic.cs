@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using OpenVkNetApi.Utils;
 
 namespace OpenVkNetApi.Models.Board
 {
@@ -12,6 +13,9 @@ namespace OpenVkNetApi.Models.Board
         /// </summary>
         [JsonProperty("id")]
         public int Id { get; set; }
+
+        [JsonProperty("tid")]
+        private int Tid { set { if (Id == 0) Id = value; } }
 
         /// <summary>
         /// The ID of the user who created the topic.
@@ -53,12 +57,14 @@ namespace OpenVkNetApi.Models.Board
         /// Indicates if the topic is closed.
         /// </summary>
         [JsonProperty("is_closed")]
+        [JsonConverter(typeof(BoolToIntConverter))]
         public bool IsClosed { get; set; }
 
         /// <summary>
         /// Indicates if the topic is pinned to the top.
         /// </summary>
         [JsonProperty("is_fixed")]
+        [JsonConverter(typeof(BoolToIntConverter))]
         public bool IsFixed { get; set; }
 
         /// <summary>
@@ -72,5 +78,9 @@ namespace OpenVkNetApi.Models.Board
         /// </summary>
         [JsonProperty("last_comment")]
         public string LastComment { get; set; }
+
+        /// <summary>Topic kind emitted by OpenVK (for example, <c>"topic"</c> or <c>"chat"</c>).</summary>
+        [JsonProperty("type")]
+        public string Type { get; set; }
     }
 }

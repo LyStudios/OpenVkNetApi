@@ -51,5 +51,13 @@ namespace OpenVkNetApi.Models.RequestParameters.Photos
         /// </summary>
         [ApiParameter("fields")]
         public UserFields Fields { get; set; } = UserFields.None;
+
+        /// <summary>Server sort order for comments.</summary>
+        [ApiParameter("sort")]
+        public string Sort { get; set; }
+
+        /// <summary>Legacy photo ID parameter.</summary>
+        [ApiParameter("pid")]
+        public long? Pid { get; set; }
     }
 }

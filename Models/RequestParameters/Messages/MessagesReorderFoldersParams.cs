@@ -12,5 +12,9 @@ namespace OpenVkNetApi.Models.RequestParameters.Messages
         /// </summary>
         [ApiParameter("folder_ids")]
         public string FolderIds { get; set; }
+
+        /// <summary>Comma-separated folder IDs accepted by the legacy parameter.</summary>
+        [ApiParameter("ids")]
+        public string Ids { get; set; }
     }
 }

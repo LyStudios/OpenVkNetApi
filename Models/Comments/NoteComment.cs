@@ -8,6 +8,23 @@ namespace OpenVkNetApi.Models.Comments
     /// </summary>
     public class NoteComment : Comment
     {
+        private string _message;
+
+        /// <summary>
+        /// Comment body emitted by OpenVK as <c>message</c> (synchronized with <see cref="Comment.Text"/>).
+        /// </summary>
+        [JsonProperty("message")]
+        public string Message
+        {
+            get => _message ?? Text;
+            set
+            {
+                _message = value;
+                if (string.IsNullOrEmpty(Text))
+                    Text = value;
+            }
+        }
+
         /// <summary>
         /// Gets or sets the identifier of the user who authored the comment.
         /// Legacy field used in older API responses.

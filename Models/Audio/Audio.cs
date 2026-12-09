@@ -26,10 +26,22 @@ namespace OpenVkNetApi.Models.Audio
         public int? Id { get; set; }
 
         /// <summary>
+        /// Global database identifier of the audio file (used by <c>audio.beacon</c>).
+        /// </summary>
+        [JsonProperty("global_id")]
+        public int? GlobalId { get; set; }
+
+        /// <summary>
         /// The artist's name.
         /// </summary>
         [JsonProperty("artist")]
         public string Artist { get; set; }
+
+        /// <summary>
+        /// Legacy alias of <see cref="Artist"/> emitted by OpenVK.
+        /// </summary>
+        [JsonProperty("performer")]
+        public string Performer { get; set; }
 
         /// <summary>
         /// The track title.
@@ -104,10 +116,22 @@ namespace OpenVkNetApi.Models.Audio
         public int OwnerId { get; set; }
 
         /// <summary>
+        /// Legacy alias of <see cref="OwnerId"/> emitted by OpenVK.
+        /// </summary>
+        [JsonProperty("oid")]
+        public int? Oid { get; set; }
+
+        /// <summary>
         /// The lyrics ID, if available.
         /// </summary>
         [JsonProperty("lyrics_id")]
         public int? LyricsId { get; set; }
+
+        /// <summary>
+        /// Legacy alias of <see cref="LyricsId"/> emitted by OpenVK.
+        /// </summary>
+        [JsonProperty("lyricsID")]
+        public int? LegacyLyricsId { get; set; }
 
         /// <summary>
         /// Indicates if the audio file has been added to the current user's collection.

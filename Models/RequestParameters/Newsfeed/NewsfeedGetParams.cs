@@ -70,5 +70,19 @@ namespace OpenVkNetApi.Models.RequestParameters.Newsfeed
         /// </summary>
         [ApiParameter("filters")]
         public string Filters { get; set; } = "post";
+
+        /// <summary>Identifies a custom feed list.</summary>
+        [ApiParameter("list_id")]
+        public int? ListId { get; set; }
+
+        /// <summary>Includes posts from banned authors when supported by the instance.</summary>
+        [ApiParameter("return_banned")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
+        public bool? ReturnBanned { get; set; }
+
+        /// <summary>Includes NSFW posts when supported by the instance.</summary>
+        [ApiParameter("return_nsfw")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
+        public bool? ReturnNsfw { get; set; }
     }
 }

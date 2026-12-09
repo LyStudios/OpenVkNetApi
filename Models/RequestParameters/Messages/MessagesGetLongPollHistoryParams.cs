@@ -1,4 +1,5 @@
 using OpenVkNetApi.Utils;
+using OpenVkNetApi.Models.Enums;
 
 namespace OpenVkNetApi.Models.RequestParameters.Messages
 {
@@ -30,5 +31,36 @@ namespace OpenVkNetApi.Models.RequestParameters.Messages
         /// </summary>
         [ApiParameter("msgs_limit")]
         public int MsgsLimit { get; set; } = 1000;
+
+        /// <summary>Community ID for messages handled on behalf of a group.</summary>
+        [ApiParameter("group_id")]
+        public long? GroupId { get; set; }
+
+        /// <summary>Persistent event cursor from the Long Poll server.</summary>
+        [ApiParameter("pts")]
+        public long? Pts { get; set; }
+
+        /// <summary>Long Poll protocol version.</summary>
+        [ApiParameter("lp_version")]
+        public int? LongPollVersion { get; set; }
+
+        private string _rawFields;
+
+        /// <summary>Additional user profile fields to return.</summary>
+        [ApiIgnore]
+        public UserFields UserFields { get; set; }
+
+        /// <summary>Comma-separated fields. An explicitly assigned value takes precedence over the typed fields.</summary>
+        [ApiParameter("fields")]
+        public string Fields
+        {
+            get => _rawFields ?? (UserFields == UserFields.None ? null : EnumHelper.GetEnumFlagsDescription(UserFields));
+            set => _rawFields = value;
+        }
+
+        /// <summary>Includes online status.</summary>
+        [ApiParameter("onlines")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
+        public bool? Onlines { get; set; }
     }
 }

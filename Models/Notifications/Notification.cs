@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace OpenVkNetApi.Models.Notifications
 {
@@ -36,5 +37,11 @@ namespace OpenVkNetApi.Models.Notifications
         /// </summary>
         [JsonProperty("parent")]
         public NotificationParent Parent { get; set; }
+
+        /// <summary>
+        /// Optional reply payload attached to the notification.
+        /// </summary>
+        [JsonProperty("reply")]
+        public JToken Reply { get; set; }
     }
 }

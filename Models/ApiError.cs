@@ -32,6 +32,30 @@ namespace OpenVkNetApi.Models
         [JsonProperty("error_description")]
         public string ErrorDescription { get; set; }
 
+        /// <summary>The validation mechanism requested by the authorization server.</summary>
+        [JsonProperty("validation_type")]
+        public string ValidationType { get; set; }
+
+        /// <summary>The validation session identifier returned by the authorization server.</summary>
+        [JsonProperty("validation_sid")]
+        public string ValidationSid { get; set; }
+
+        /// <summary>Masked phone number returned in two-factor validation challenges.</summary>
+        [JsonProperty("phone_mask")]
+        public string PhoneMask { get; set; }
+
+        /// <summary>Redirect URI returned in two-factor validation challenges.</summary>
+        [JsonProperty("redirect_uri")]
+        public string RedirectUri { get; set; }
+
+        /// <summary>Resend channel indicator returned in two-factor validation challenges.</summary>
+        [JsonProperty("validation_resend")]
+        public string ValidationResend { get; set; }
+
+        /// <summary>List of pending uncommitted uploads returned when upload quota (HTTP 507) is exceeded.</summary>
+        [JsonProperty("pending_uploads")]
+        public System.Collections.Generic.List<PendingUploadInfo> PendingUploads { get; set; }
+
         /// <summary>
         /// The request parameters that caused the error.
         /// </summary>

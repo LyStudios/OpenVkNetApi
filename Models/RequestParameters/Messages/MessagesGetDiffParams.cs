@@ -36,5 +36,9 @@ namespace OpenVkNetApi.Models.RequestParameters.Messages
         /// </summary>
         [ApiParameter("max_msg_id")]
         public long MaxMsgId { get; set; } = 0;
+
+        /// <summary>Numeric fields selector accepted by OpenVK.</summary>
+        [ApiParameter("fields")]
+        public int? Fields { get; set; }
     }
 }

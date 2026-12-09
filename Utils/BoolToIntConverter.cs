@@ -1,5 +1,6 @@
 using Newtonsoft.Json;
 using System;
+using System.Globalization;
 
 namespace OpenVkNetApi.Utils
 {
@@ -33,10 +34,16 @@ namespace OpenVkNetApi.Utils
                 return objectType == typeof(bool?) ? (bool?)null : false;
             }
 
-            if (reader.TokenType == JsonToken.Integer || reader.TokenType == JsonToken.Float)
+            if (reader.TokenType == JsonToken.Integer)
             {
-                var val = Convert.ToInt64(reader.Value);
+                var val = Convert.ToInt64(reader.Value, CultureInfo.InvariantCulture);
                 return val != 0;
+            }
+
+            if (reader.TokenType == JsonToken.Float)
+            {
+                var val = Convert.ToDouble(reader.Value, CultureInfo.InvariantCulture);
+                return Math.Abs(val) > double.Epsilon;
             }
 
             if (reader.TokenType == JsonToken.Boolean)
@@ -47,7 +54,7 @@ namespace OpenVkNetApi.Utils
             if (reader.TokenType == JsonToken.String)
             {
                 var str = (string)reader.Value;
-                if (int.TryParse(str, out int val))
+                if (long.TryParse(str, NumberStyles.Integer, CultureInfo.InvariantCulture, out long val))
                 {
                     return val != 0;
                 }
@@ -56,8 +63,12 @@ namespace OpenVkNetApi.Utils
                     return bVal;
                 }
             }
+            else if (reader.TokenType == JsonToken.StartArray || reader.TokenType == JsonToken.StartObject)
+            {
+                reader.Skip();
+            }
 
-            return false;
+            return objectType == typeof(bool?) ? (bool?)null : false;
         }
 
         /// <summary>

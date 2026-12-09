@@ -32,12 +32,24 @@ namespace OpenVkNetApi.Models.RequestParameters.Notes
         [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
         public bool Privacy { get; set; } = false;
 
+        private bool _commentPrivacy;
+
         /// <summary>
-        /// Privacy settings for comments on the note.
+        /// Updates comment privacy when explicitly set. An omitted value preserves the existing setting.
         /// </summary>
         [ApiParameter("comment_privacy")]
         [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
-        public bool CommentPrivacy { get; set; } = false;
+        public bool CommentPrivacy
+        {
+            get => _commentPrivacy;
+            set
+            {
+                _commentPrivacy = value;
+                HasCommentPrivacy = true;
+            }
+        }
+
+        internal bool HasCommentPrivacy { get; private set; }
 
         /// <summary>
         /// Privacy settings for viewing the note (e.g., "all", "friends").

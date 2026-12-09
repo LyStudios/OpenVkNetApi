@@ -30,5 +30,18 @@ namespace OpenVkNetApi.Models.RequestParameters.Photos
         /// </summary>
         [ApiParameter("caption")]
         public string Caption { get; set; } = null;
+
+        /// <summary>Server identifier returned by the upload endpoint.</summary>
+        [ApiParameter("server")]
+        public long? Server { get; set; }
+
+        /// <summary>User ID to associate with the saved photo.</summary>
+        [ApiParameter("user_id")]
+        public long? UserId { get; set; }
+
+        /// <summary>Sets the wallpost option on the server.</summary>
+        [ApiParameter("wallpost")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
+        public bool? WallPost { get; set; }
     }
 }

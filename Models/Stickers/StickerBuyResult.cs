@@ -18,5 +18,9 @@ namespace OpenVkNetApi.Models.Stickers
         /// </summary>
         [JsonProperty("pack_id")]
         public int PackId { get; set; }
+
+        /// <summary>Purchased product ID returned by <c>store.buy</c>.</summary>
+        [JsonProperty("product_id")]
+        public int? ProductId { get; set; }
     }
 }

@@ -31,5 +31,9 @@ namespace OpenVkNetApi.Models.RequestParameters.Groups
         /// </summary>
         [ApiParameter("fields")]
         public UserFields Fields { get; set; } = UserFields.None;
+
+        /// <summary>Server-side member filter.</summary>
+        [ApiParameter("filter")]
+        public string Filter { get; set; }
     }
 }

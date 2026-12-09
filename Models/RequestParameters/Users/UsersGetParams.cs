@@ -37,5 +37,9 @@ namespace OpenVkNetApi.Models.RequestParameters.Users
         /// </summary>
         [ApiParameter("authuser")]
         public string AuthUser { get; set; } = null;
+
+        /// <summary>Grammatical case for returned user names.</summary>
+        [ApiParameter("name_case")]
+        public string NameCase { get; set; }
     }
 }

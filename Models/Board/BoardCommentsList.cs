@@ -12,6 +12,12 @@ namespace OpenVkNetApi.Models.Board
     public class BoardCommentsList
     {
         /// <summary>
+        /// Total number of comments in the topic.
+        /// </summary>
+        [JsonProperty("count")]
+        public int Count { get; set; }
+
+        /// <summary>
         /// The list of comment items.
         /// </summary>
         [JsonProperty("items")]

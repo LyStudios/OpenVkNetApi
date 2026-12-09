@@ -29,6 +29,15 @@ namespace OpenVkNetApi.Utils
         /// <returns>A deserialized <see cref="BroadcastItem"/> object.</returns>
         public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
         {
+            if (reader.TokenType == JsonToken.Null)
+                return null;
+
+            if (reader.TokenType != JsonToken.StartObject)
+            {
+                reader.Skip();
+                return null;
+            }
+
             var jo = JObject.Load(reader);
 
             BroadcastItem target;
@@ -37,7 +46,7 @@ namespace OpenVkNetApi.Utils
             {
                 target = new BroadcastUser();
             }
-            else if (jo["type"] != null)
+            else if (jo["type"] != null || jo["name"] != null)
             {
                 target = new BroadcastGroup();
             }
@@ -50,6 +59,9 @@ namespace OpenVkNetApi.Utils
             return target;
         }
 
+        /// <summary>Gets a value indicating whether this converter handles serialization.</summary>
+        public override bool CanWrite => false;
+
         /// <summary>
         /// Writes the JSON representation of the broadcast item.
         /// </summary>
@@ -58,7 +70,7 @@ namespace OpenVkNetApi.Utils
         /// <param name="serializer">The calling serializer.</param>
         public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
         {
-            serializer.Serialize(writer, value);
+            throw new NotSupportedException();
         }
     }
 }

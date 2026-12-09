@@ -16,6 +16,9 @@ namespace OpenVkNetApi.Models.Users
         [JsonProperty("uid")]
         private long Uid { set { Id = value; } }
 
+        [JsonProperty("user_id")]
+        private long UserId { set { Id = value; } }
+
         /// <summary>
         /// The user's first name.
         /// </summary>
@@ -28,6 +31,7 @@ namespace OpenVkNetApi.Models.Users
         [JsonProperty("last_name")]
         public string LastName { get; set; }
 
+        /// <summary>Display name returned by endpoints that use a single name field.</summary>
         [JsonIgnore]
         public string Name => $"{FirstName} {LastName}".Trim();
     }

@@ -67,5 +67,38 @@ namespace OpenVkNetApi.Models.RequestParameters.Messages
         /// </summary>
         [ApiParameter("attachment")]
         public string Attachment { get; set; }
+
+        /// <summary>Community ID for a community conversation.</summary>
+        [ApiParameter("group_id")]
+        public long? GroupId { get; set; }
+
+        /// <summary>Sets the unnoticed flag for the outgoing message.</summary>
+        [ApiParameter("unnoticed")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
+        public bool? Unnoticed { get; set; }
+
+        /// <summary>Legacy alternative to random_id.</summary>
+        [ApiParameter("guid")]
+        public long? Guid { get; set; }
+
+        /// <summary>ID of the message being replied to.</summary>
+        [ApiParameter("reply_to")]
+        public long? ReplyTo { get; set; }
+
+        /// <summary>Comma-separated IDs of messages to forward.</summary>
+        [ApiParameter("forward_messages")]
+        public string ForwardMessages { get; set; }
+
+        /// <summary>JSON forwarding descriptor.</summary>
+        [ApiParameter("forward")]
+        public string Forward { get; set; }
+
+        /// <summary>Latitude of the attached location.</summary>
+        [ApiParameter("lat")]
+        public double? Latitude { get; set; }
+
+        /// <summary>Longitude of the attached location.</summary>
+        [ApiParameter("long")]
+        public double? Longitude { get; set; }
     }
 }

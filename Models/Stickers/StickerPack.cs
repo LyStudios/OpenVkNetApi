@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using OpenVkNetApi.Utils;
 
 namespace OpenVkNetApi.Models.Stickers
 {
@@ -48,13 +49,23 @@ namespace OpenVkNetApi.Models.Stickers
         /// Gets or sets a value indicating whether the sticker pack is purchased by the current user.
         /// </summary>
         [JsonProperty("purchased")]
+        [JsonConverter(typeof(BoolToIntConverter))]
         public bool Purchased { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the sticker pack is active.
         /// </summary>
         [JsonProperty("active")]
+        [JsonConverter(typeof(BoolToIntConverter))]
         public bool Active { get; set; }
+
+        /// <summary>URL-friendly slug of the sticker pack.</summary>
+        [JsonProperty("slug")]
+        public string Slug { get; set; }
+
+        /// <summary>Unix timestamp when a limited-time sticker pack stops being sold (or <c>0</c>).</summary>
+        [JsonProperty("end_time")]
+        public long? EndTime { get; set; }
 
         /// <summary>
         /// Gets or sets the 35px icon URL.
@@ -68,11 +79,19 @@ namespace OpenVkNetApi.Models.Stickers
         [JsonProperty("photo_70")]
         public string Photo70 { get; set; }
 
+        /// <summary>128px preview icon URL.</summary>
+        [JsonProperty("photo_128")]
+        public string Photo128 { get; set; }
+
         /// <summary>
         /// Gets or sets the 140px icon URL.
         /// </summary>
         [JsonProperty("photo_140")]
         public string Photo140 { get; set; }
+
+        /// <summary>256px preview icon URL.</summary>
+        [JsonProperty("photo_256")]
+        public string Photo256 { get; set; }
 
         /// <summary>
         /// Gets or sets the 296px icon URL.
@@ -85,6 +104,22 @@ namespace OpenVkNetApi.Models.Stickers
         /// </summary>
         [JsonProperty("photo_512")]
         public string Photo512 { get; set; }
+
+        /// <summary>Indicates whether the pack contains animated stickers.</summary>
+        [JsonProperty("is_animated")]
+        public bool? IsAnimated { get; set; }
+
+        /// <summary>Preview animation URL for animated sticker packs, if any.</summary>
+        [JsonProperty("animation_url")]
+        public string AnimationUrl { get; set; }
+
+        /// <summary>Total number of stickers in the pack.</summary>
+        [JsonProperty("stickers_count")]
+        public int? StickersCount { get; set; }
+
+        /// <summary>List of sticker IDs belonging to the pack.</summary>
+        [JsonProperty("sticker_ids")]
+        public List<int> StickerIds { get; set; }
 
         /// <summary>
         /// Gets or sets the list of stickers in this pack.

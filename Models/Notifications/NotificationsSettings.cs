@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using OpenVkNetApi.Models.Groups;
 using OpenVkNetApi.Models.Photos;
 using OpenVkNetApi.Models.Users;
@@ -11,6 +12,10 @@ namespace OpenVkNetApi.Models.Notifications
     /// </summary>
     public class NotificationsSettings
     {
+        /// <summary>Apps with notifications configured.</summary>
+        [JsonProperty("apps")]
+        public List<JToken> Apps { get; set; }
+
         /// <summary>
         /// Groups with notifications enabled.
         /// </summary>
@@ -28,5 +33,9 @@ namespace OpenVkNetApi.Models.Notifications
         /// </summary>
         [JsonProperty("profiles")]
         public List<User> Profiles { get; set; }
+
+        /// <summary>Additional per-category notification settings object.</summary>
+        [JsonProperty("items")]
+        public JObject Items { get; set; }
     }
 }

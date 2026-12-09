@@ -26,5 +26,25 @@ namespace OpenVkNetApi.Models.Account
         /// </summary>
         [JsonProperty("messages")]
         public int? Messages { get; set; }
+
+        /// <summary>Number of photo notifications or tags (returned in <c>execute.getUserInfo</c>).</summary>
+        [JsonProperty("photos")]
+        public int? Photos { get; set; }
+
+        /// <summary>Number of video notifications or tags (returned in <c>execute.getUserInfo</c>).</summary>
+        [JsonProperty("videos")]
+        public int? Videos { get; set; }
+
+        /// <summary>Number of group invitations (returned in <c>execute.getUserInfo</c>).</summary>
+        [JsonProperty("groups")]
+        public int? Groups { get; set; }
+
+        /// <summary>Number of SDK notifications (returned in <c>execute.getUserInfo</c>).</summary>
+        [JsonProperty("sdk")]
+        public int? Sdk { get; set; }
+
+        /// <summary>Number of application requests (returned in <c>execute.getUserInfo</c>).</summary>
+        [JsonProperty("app_requests")]
+        public int? AppRequests { get; set; }
     }
 }

@@ -43,5 +43,9 @@ namespace OpenVkNetApi.Models.RequestParameters.Wall
         /// </summary>
         [ApiParameter("reply_to_comment")]
         public int? ReplyToComment { get; set; } = null;
+
+        /// <summary>Sticker ID to attach to the comment.</summary>
+        [ApiParameter("sticker_id")]
+        public int? StickerId { get; set; }
     }
 }

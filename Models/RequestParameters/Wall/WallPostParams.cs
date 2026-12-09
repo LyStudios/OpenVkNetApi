@@ -75,5 +75,22 @@ namespace OpenVkNetApi.Models.RequestParameters.Wall
         [ApiParameter("explicit")]
         [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
         public bool Explicit { get; set; } = false;
+
+        /// <summary>Comma-separated services accepted by the server.</summary>
+        [ApiParameter("services")]
+        public string Services { get; set; }
+
+        /// <summary>Sets visibility to friends only.</summary>
+        [ApiParameter("friends_only")]
+        [ApiParameterFormat(ParameterFormat.IntegerFromBool)]
+        public bool? FriendsOnly { get; set; }
+
+        /// <summary>Unix timestamp for deferred publication.</summary>
+        [ApiParameter("publish_date")]
+        public long? PublishDate { get; set; }
+
+        /// <summary>ID of the place associated with the post.</summary>
+        [ApiParameter("place_id")]
+        public long? PlaceId { get; set; }
     }
 }
