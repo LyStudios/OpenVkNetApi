@@ -1,10 +1,10 @@
-﻿using System;
+using System;
 
 namespace OpenVkNetApi.Events
 {
     /// <summary>
     /// Contains information about a LongPoll error.
-    /// Used in the <see cref="LongPollService.OnError"/> event.
+    /// Used in the <see cref="OpenVkNetApi.Services.LongPollService.OnError"/> event.
     /// </summary>
     public class LongPollErrorEventArgs : EventArgs
     {

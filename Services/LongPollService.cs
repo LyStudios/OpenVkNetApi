@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Net;
 using System.Net.Http;
+using Newtonsoft.Json.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Newtonsoft.Json;
+using OpenVkNetApi.Utils;
 using OpenVkNetApi.Events;
 using OpenVkNetApi.Models.Messages;
 
@@ -17,14 +20,17 @@ namespace OpenVkNetApi.Services
     {
         private readonly OpenVkApi _api;
         private readonly HttpClient _http;
+        private readonly bool _ownsHttpClient;
+        private readonly object _lifecycleLock = new object();
 
         private LongPollServerInfo _lp;
         private CancellationTokenSource _internalCts;
 
         private readonly HashSet<long> _recentIds = new HashSet<long>();
-        private const int MAX_CACHE = 1000;
+        private readonly Queue<long> _recentIdOrder = new Queue<long>();
+        private const int MaxRecentIds = 1000;
 
-        private bool _running;
+        private bool _disposed;
 
         private int _wait = 25;
         private int _mode = 234;
@@ -91,22 +97,13 @@ namespace OpenVkNetApi.Services
         /// <param name="client">An optional custom <see cref="HttpClient"/> instance to use. If null, a new one is created.</param>
         public LongPollService(OpenVkApi api, HttpClient client = null)
         {
-            _api = api;
+            _api = api ?? throw new ArgumentNullException(nameof(api));
+            _ownsHttpClient = client == null;
             _http = client ?? new HttpClient
             {
                 Timeout = TimeSpan.FromSeconds(70) // > wait
             };
 
-            try
-            {
-                _http.DefaultRequestHeaders.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue
-                {
-                    NoCache = true,
-                    NoStore = true
-                };
-                _http.DefaultRequestHeaders.IfModifiedSince = DateTimeOffset.UtcNow;
-            }
-            catch { }
         }
 
         /// <summary>
@@ -118,22 +115,37 @@ namespace OpenVkNetApi.Services
         /// <exception cref="Exception">Thrown if initial Long Poll server information cannot be obtained.</exception>
         public async Task StartAsync(CancellationToken externalCt = default)
         {
-            if (_running) return;
+            CancellationTokenSource source;
+            lock (_lifecycleLock)
+            {
+                if (_disposed)
+                    throw new ObjectDisposedException(nameof(LongPollService));
+                if (_internalCts != null)
+                    return;
 
-            _running = true;
-            _internalCts = CancellationTokenSource.CreateLinkedTokenSource(externalCt);
-            var ct = _internalCts.Token;
+                source = CancellationTokenSource.CreateLinkedTokenSource(externalCt);
+                _internalCts = source;
+                _recentIds.Clear();
+                _recentIdOrder.Clear();
+            }
 
             try
             {
-                if (!await RefreshServerAsync(ct))
-                    throw new Exception("Failed to get LongPoll server.");
+                if (!await RefreshServerAsync(source.Token))
+                    throw new InvalidOperationException("Failed to get LongPoll server.");
 
-                await PollLoopAsync(ct);
+                await PollLoopAsync(source.Token);
+            }
+            catch (OperationCanceledException) when (source.IsCancellationRequested)
+            {
             }
             finally
             {
-                _running = false;
+                lock (_lifecycleLock)
+                {
+                    _internalCts = null;
+                    source.Dispose();
+                }
             }
         }
 
@@ -142,8 +154,8 @@ namespace OpenVkNetApi.Services
         /// </summary>
         public void Stop()
         {
-            if (!_running) return;
-            _internalCts?.Cancel();
+            lock (_lifecycleLock)
+                _internalCts?.Cancel();
         }
 
         /// <summary>
@@ -172,51 +184,39 @@ namespace OpenVkNetApi.Services
                     string server = SanitizeServerUrl(_lp.Server);
                     string sep = server.Contains("?") ? "&" : "?";
                     string url =
-                        $"{server}" +
-                        $"{sep}act=a_check" +
-                        $"&key={_lp.Key}" +
-                        $"&ts={_lp.Ts}" +
-                        $"&wait={_wait}" +
-                        $"&mode={_mode}" +
-                        $"&version={_version}";
+                        server +
+                        sep + "act=a_check" +
+                        "&key=" + Uri.EscapeDataString(_lp.Key ?? string.Empty) +
+                        "&ts=" + _lp.Ts.ToString(CultureInfo.InvariantCulture) +
+                        "&wait=" + _wait.ToString(CultureInfo.InvariantCulture) +
+                        "&mode=" + _mode.ToString(CultureInfo.InvariantCulture) +
+                        "&version=" + _version.ToString(CultureInfo.InvariantCulture);
 
-                    System.Diagnostics.Debug.WriteLine("[LongPoll] Polling URL: " + url);
-
-                    var sw = System.Diagnostics.Stopwatch.StartNew();
-                    using (var resp = await _http.GetAsync(url, ct))
+                    string json;
+                    using (var request = OpenVkApi.CreateRequest(HttpMethod.Get, url, _http))
+                    using (var resp = await _http.SendAsync(request, ct))
                     {
-                        sw.Stop();
+                        if (resp.StatusCode == HttpStatusCode.Unauthorized || resp.StatusCode == HttpStatusCode.Forbidden)
+                            _lp = null;
                         resp.EnsureSuccessStatusCode();
-
-                        string json = await resp.Content.ReadAsStringAsync();
-
-                        if (!string.IsNullOrWhiteSpace(json))
-                        {
-                            // If the request returns immediately (e.g. < 1s) and is a structured JSON (not []),
-                            // discard it (server cache not expired), wait for wait_time seconds, and repeat (Step 5 of the rule)
-                            if (sw.ElapsedMilliseconds < 1000 && json.TrimStart().StartsWith("{") && !json.Contains("\"failed\""))
-                            {
-                                System.Diagnostics.Debug.WriteLine(string.Format("[LongPoll] Returned immediately ({0}ms). Server cache not expired. Waiting {1}s...", sw.ElapsedMilliseconds, _wait));
-                                await Task.Delay(_wait * 1000, ct);
-                                continue;
-                            }
-
-                            await HandleResponseAsync(json, ct);
-                        }
-
-                        retryDelay = 1000; // if everything is ok, we reset the delay
+                        json = resp.Content == null ? null : await resp.Content.ReadAsStringAsync();
                     }
+
+                    ct.ThrowIfCancellationRequested();
+                    if (string.IsNullOrWhiteSpace(json))
+                        throw new OvkApiException(-1, "The Long Poll server returned an empty response.");
+
+                    await HandleResponseAsync(json.TrimStart(), ct);
+
+                    retryDelay = 1000;
                 }
-                catch (OperationCanceledException)
+                catch (Exception) when (ct.IsCancellationRequested)
                 {
                     break;
                 }
                 catch (Exception ex)
                 {
-                    OnError?.Invoke(this,
-                        new LongPollErrorEventArgs("LongPoll request error", ex));
-
-                    _lp = null;
+                    Raise(OnError, new LongPollErrorEventArgs("LongPoll request error", ex));
 
                     await Task.Delay(retryDelay, ct);
                     retryDelay = Math.Min(retryDelay + 1000, 10000);
@@ -233,27 +233,30 @@ namespace OpenVkNetApi.Services
         {
             if (json[0] == '{')
             {
-                var lp = JsonConvert.DeserializeObject<RawLongPollResponse>(json);
-                if (lp == null) return;
-
+                var lp = ResponseJson.Deserialize<RawLongPollResponse>(json);
                 if (lp.Failed != null)
                 {
                     await HandleFailedAsync(lp.Failed.Value, lp.Ts, ct);
                     return;
                 }
 
-                _lp.Ts = lp.Ts;
+                if (!lp.Ts.HasValue || lp.Ts.Value < 0 || lp.Updates == null)
+                    throw new OvkApiException(-1, "The Long Poll response is missing a cursor or updates.");
 
-                if (lp.Updates != null)
-                    ProcessUpdates(lp.Updates);
+                ProcessUpdates(lp.Updates);
+                _lp.Ts = lp.Ts.Value;
             }
             else if (json[0] == '[')
             {
-                var updates = JsonConvert.DeserializeObject<List<List<object>>>(json);
+                var updates = ResponseJson.Deserialize<List<List<object>>>(json);
                 if (updates != null)
                     ProcessUpdates(updates);
 
                 await RefreshServerAsync(ct);
+            }
+            else
+            {
+                throw new OvkApiException(-1, "The Long Poll server returned an invalid response.");
             }
         }
 
@@ -263,12 +266,14 @@ namespace OpenVkNetApi.Services
         /// <param name="code">The error code (e.g., 1, 2, 3).</param>
         /// <param name="newTs">The new 'ts' value provided by the server, if any.</param>
         /// <param name="ct">The cancellation token to observe.</param>
-        private async Task HandleFailedAsync(int code, long newTs, CancellationToken ct)
+        private async Task HandleFailedAsync(int code, long? newTs, CancellationToken ct)
         {
             switch (code)
             {
                 case 1:
-                    _lp.Ts = newTs;
+                    if (!newTs.HasValue || newTs.Value < 0)
+                        throw new OvkApiException(-1, "The Long Poll response is missing a replacement cursor.");
+                    _lp.Ts = newTs.Value;
                     break;
 
                 case 2:
@@ -277,10 +282,28 @@ namespace OpenVkNetApi.Services
                     break;
 
                 default:
-                    OnError?.Invoke(this,
-                        new LongPollErrorEventArgs("Unknown failed code", null, code));
+                    Raise(OnError, new LongPollErrorEventArgs("Unknown failed code", null, code));
                     await RefreshServerAsync(ct);
                     break;
+            }
+        }
+
+        private void Raise<T>(EventHandler<T> handlers, T args) where T : EventArgs
+        {
+            if (handlers == null)
+                return;
+
+            foreach (EventHandler<T> handler in handlers.GetInvocationList())
+            {
+                try
+                {
+                    handler(this, args);
+                }
+                catch (Exception ex)
+                {
+                    if (!(args is LongPollErrorEventArgs))
+                        Raise(OnError, new LongPollErrorEventArgs("LongPoll event handler failed", ex));
+                }
             }
         }
 
@@ -292,9 +315,9 @@ namespace OpenVkNetApi.Services
         {
             foreach (var u in updates)
             {
-                if (u.Count == 0) continue;
+                if (u == null || u.Count == 0) continue;
 
-                if (!int.TryParse(u[0]?.ToString(), out int type))
+                if (!int.TryParse(u[0]?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int type))
                     continue;
 
                 switch (type)
@@ -362,35 +385,35 @@ namespace OpenVkNetApi.Services
             if (!_recentIds.Add(msgId))
                 return;
 
-            TrimCache();
+            _recentIdOrder.Enqueue(msgId);
+            if (_recentIdOrder.Count > MaxRecentIds)
+                _recentIds.Remove(_recentIdOrder.Dequeue());
 
             int flags = SafeInt(u, 2);
             long peerId = SafeLong(u, 3);
             long date = SafeLong(u, 4);
 
-            string text = null;
-            if (u.Count > 5 && u[5] is string s5 && !string.IsNullOrEmpty(s5))
-            {
-                text = s5;
-            }
-            else if (u.Count > 6 && u[6] is string s6)
-            {
-                text = s6;
-            }
+            bool hasSubject = u.Count > 6 && u[6] is string;
+            int textIndex = hasSubject ? 6 : 5;
+            string text = u.Count > textIndex ? u[textIndex] as string : null;
 
             long fromId = peerId;
-            long cmid = 0;
-            if (u.Count > 9)
+            long cmid = hasSubject ? 0 : SafeLong(u, 9);
+            long? randomId = null;
+            for (int i = textIndex + 1; i < u.Count; i++)
             {
-                cmid = SafeLong(u, 9);
-            }
-
-            if (peerId > 2000000000L)
-            {
-                long extracted = ExtractFromId(u);
-                if (extracted != 0)
+                if (u[i] is JObject metadata)
                 {
-                    fromId = extracted;
+                    if (long.TryParse((metadata["minor_id"] ?? metadata["conversation_message_id"] ??
+                        metadata["cmid"])?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var localId) && localId > 0)
+                        cmid = localId;
+
+                    if (peerId > 2000000000L && long.TryParse(metadata["from"]?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var sender) && sender != 0)
+                        fromId = sender;
+                }
+                else if ((hasSubject || i == 8) && !randomId.HasValue && long.TryParse(u[i]?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
+                {
+                    randomId = value;
                 }
             }
 
@@ -401,12 +424,13 @@ namespace OpenVkNetApi.Services
                 FromId = fromId,
                 Date = date,
                 Text = text,
+                RandomId = randomId,
                 ConversationMessageId = cmid > 0 ? cmid : (long?)null,
                 Out = (flags & 2) != 0 ? 1 : 0,
                 ReadState = (flags & 1) == 0 ? 1 : 0
             };
 
-            OnMessageNew?.Invoke(this, new NewMessageEventArgs(msg));
+            Raise(OnMessageNew, new NewMessageEventArgs(msg));
         }
 
         private void ProcessMessageEdit(List<object> u)
@@ -417,7 +441,7 @@ namespace OpenVkNetApi.Services
             long date = SafeLong(u, 4);
             string text = u.Count > 5 ? u[5]?.ToString() : "";
 
-            OnMessageEdit?.Invoke(this, new MessageEditEventArgs(msgId, peerId, text, date, flags));
+            Raise(OnMessageEdit, new MessageEditEventArgs(msgId, peerId, text, date, flags));
         }
 
         private void ProcessMessagesRead(List<object> u, bool isOutgoing)
@@ -425,34 +449,40 @@ namespace OpenVkNetApi.Services
             long peerId = SafeLong(u, 1);
             long localId = SafeLong(u, 2);
 
-            OnMessagesRead?.Invoke(this, new MessagesReadEventArgs(peerId, localId, isOutgoing));
+            Raise(OnMessagesRead, new MessagesReadEventArgs(peerId, localId, isOutgoing));
         }
 
         private void ProcessUserOnline(List<object> u)
         {
-            long userId = Math.Abs(SafeLong(u, 1));
+            long signedUserId = SafeLong(u, 1);
+            if (signedUserId == long.MinValue) return;
+            long userId = Math.Abs(signedUserId);
             int extra = SafeInt(u, 2);
             int platformId = extra & 0xFF;
             long timestamp = SafeLong(u, 3);
 
-            OnUserOnline?.Invoke(this, new UserOnlineEventArgs(userId, platformId, timestamp));
+            Raise(OnUserOnline, new UserOnlineEventArgs(userId, platformId, timestamp));
         }
 
         private void ProcessUserOffline(List<object> u)
         {
-            long userId = Math.Abs(SafeLong(u, 1));
+            long signedUserId = SafeLong(u, 1);
+            if (signedUserId == long.MinValue) return;
+            long userId = Math.Abs(signedUserId);
             int flags = SafeInt(u, 2);
             long timestamp = SafeLong(u, 3);
 
-            OnUserOffline?.Invoke(this, new UserOfflineEventArgs(userId, flags, timestamp));
+            Raise(OnUserOffline, new UserOfflineEventArgs(userId, flags, timestamp));
         }
 
         private void ProcessChatChangedUnknown(List<object> u)
         {
-            long chatId = SafeLong(u, 1);
+            long rawId = SafeLong(u, 1);
+            long peerId = rawId > 2000000000L ? rawId : 2000000000L + rawId;
+            long chatId = rawId > 2000000000L ? rawId - 2000000000L : rawId;
             bool self = SafeInt(u, 2) == 1;
 
-            OnChatChanged?.Invoke(this, new ChatChangeEventArgs(chatId, 2000000000L + chatId, 0, self));
+            Raise(OnChatChanged, new ChatChangeEventArgs(chatId, peerId, 0, self));
         }
 
         private void ProcessChatChangedTyped(List<object> u)
@@ -461,7 +491,7 @@ namespace OpenVkNetApi.Services
             long peerId = SafeLong(u, 2);
             long chatId = peerId > 2000000000L ? peerId - 2000000000L : peerId;
 
-            OnChatChanged?.Invoke(this, new ChatChangeEventArgs(chatId, peerId, typeId, false));
+            Raise(OnChatChanged, new ChatChangeEventArgs(chatId, peerId, typeId, false));
         }
 
         private void ProcessUserTypingDm(List<object> u)
@@ -469,7 +499,7 @@ namespace OpenVkNetApi.Services
             long userId = SafeLong(u, 1);
             if (userId > 0)
             {
-                OnUserTyping?.Invoke(this, new UserTypingEventArgs(userId, userId, null, false));
+                Raise(OnUserTyping, new UserTypingEventArgs(userId, userId, null, false));
             }
         }
 
@@ -480,7 +510,7 @@ namespace OpenVkNetApi.Services
             if (userId > 0 && chatId > 0)
             {
                 long peerId = 2000000000L + chatId;
-                OnUserTyping?.Invoke(this, new UserTypingEventArgs(userId, peerId, chatId, false));
+                Raise(OnUserTyping, new UserTypingEventArgs(userId, peerId, chatId, false));
             }
         }
 
@@ -497,7 +527,7 @@ namespace OpenVkNetApi.Services
             {
                 if (uid > 0)
                 {
-                    OnUserTyping?.Invoke(this, new UserTypingEventArgs(uid, peerId, chatId, isAudio));
+                    Raise(OnUserTyping, new UserTypingEventArgs(uid, peerId, chatId, isAudio));
                 }
             }
         }
@@ -509,7 +539,7 @@ namespace OpenVkNetApi.Services
             {
                 foreach (var item in jArr1)
                 {
-                    if (long.TryParse(item?.ToString(), out long id))
+                    if (long.TryParse(item?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out long id))
                         userIds.Add(id);
                 }
                 peerId = SafeLong(u, 2);
@@ -519,7 +549,7 @@ namespace OpenVkNetApi.Services
                 peerId = SafeLong(u, 1);
                 foreach (var item in jArr2)
                 {
-                    if (long.TryParse(item?.ToString(), out long id))
+                    if (long.TryParse(item?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out long id))
                         userIds.Add(id);
                 }
             }
@@ -544,25 +574,7 @@ namespace OpenVkNetApi.Services
         private void ProcessUnreadCount(List<object> u)
         {
             int count = SafeInt(u, 1);
-            OnUnreadCountChanged?.Invoke(this, new UnreadCountEventArgs(count));
-        }
-
-        private static long ExtractFromId(List<object> u)
-        {
-            for (int i = 6; i <= 7 && i < u.Count; i++)
-            {
-                if (u[i] is Newtonsoft.Json.Linq.JObject jObj)
-                {
-                    if (jObj["from"] != null && long.TryParse(jObj["from"].ToString(), out long f))
-                        return f;
-                }
-                else if (u[i] is IDictionary<string, object> dict)
-                {
-                    if (dict.TryGetValue("from", out var fVal) && long.TryParse(fVal?.ToString(), out long f))
-                        return f;
-                }
-            }
-            return 0;
+            Raise(OnUnreadCountChanged, new UnreadCountEventArgs(count));
         }
 
         /// <summary>
@@ -572,7 +584,7 @@ namespace OpenVkNetApi.Services
         /// <param name="i">The index of the element to convert.</param>
         /// <returns>The integer value if successful, otherwise 0.</returns>
         private static int SafeInt(List<object> a, int i)
-            => a.Count > i && int.TryParse(a[i]?.ToString(), out var v) ? v : 0;
+            => a.Count > i && int.TryParse(a[i]?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) ? v : 0;
 
         /// <summary>
         /// Safely attempts to convert an element from the update list to a long integer.
@@ -581,19 +593,7 @@ namespace OpenVkNetApi.Services
         /// <param name="i">The index of the element to convert.</param>
         /// <returns>The long integer value if successful, otherwise 0.</returns>
         private static long SafeLong(List<object> a, int i)
-            => a.Count > i && long.TryParse(a[i]?.ToString(), out var v) ? v : 0;
-
-        /// <summary>
-        /// Manages the size of the message ID cache, trimming older entries.
-        /// </summary>
-        private void TrimCache()
-        {
-            if (_recentIds.Count <= MAX_CACHE) return;
-
-            var e = _recentIds.GetEnumerator();
-            for (int i = 0; i < MAX_CACHE / 2 && e.MoveNext(); i++)
-                _recentIds.Remove(e.Current);
-        }
+            => a.Count > i && long.TryParse(a[i]?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) ? v : 0;
 
         /// <summary>
         /// Asynchronously obtains or refreshes the Long Poll server connection information.
@@ -613,12 +613,19 @@ namespace OpenVkNetApi.Services
                     _lp.Server = SanitizeServerUrl(_lp.Server);
                 }
 
-                return _lp != null;
+                if (_lp != null && !string.IsNullOrWhiteSpace(_lp.Server) && !string.IsNullOrWhiteSpace(_lp.Key))
+                    return true;
+
+                _lp = null;
+                return false;
+            }
+            catch (Exception) when (ct.IsCancellationRequested)
+            {
+                throw new OperationCanceledException(ct);
             }
             catch (Exception ex)
             {
-                OnError?.Invoke(this,
-                    new LongPollErrorEventArgs("GetLongPollServer failed", ex));
+                Raise(OnError, new LongPollErrorEventArgs("GetLongPollServer failed", ex));
 
                 await Task.Delay(1500, ct);
                 return false;
@@ -673,8 +680,17 @@ namespace OpenVkNetApi.Services
         /// </summary>
         public void Dispose()
         {
-            Stop();
-            _http.Dispose();
+            lock (_lifecycleLock)
+            {
+                if (_disposed)
+                    return;
+
+                _disposed = true;
+                _internalCts?.Cancel();
+            }
+
+            if (_ownsHttpClient)
+                _http.Dispose();
         }
     }
 }
