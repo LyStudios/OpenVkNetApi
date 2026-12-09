@@ -7,9 +7,9 @@
 # Вызов метода
 
 ```csharp
-Chat chat = await api.Messages.GetChatAsync(
+var chat = await api.Messages.GetChatAsync(
     chatId: 1,
-    fields: "nickname,photo_50"
+    fields: OpenVkNetApi.Models.Enums.UserFields.Photo50
 );
 ```
 
@@ -19,11 +19,15 @@ Chat chat = await api.Messages.GetChatAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **chatId** <br> `long` | Идентификатор беседы (`chat_id`). <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **fields** <br> `string` | Дополнительные поля профилей участников через запятую. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
-| **nameCase** <br> `string` | Падеж для склонения имени и фамилии участников. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `chatId` | `long` | явное значение | Идентификатор беседы (`chat_id`). |
+| `extended` | `bool` | `false`, явное значение | — |
+| `fields` | `UserFields` | `UserFields.None`, явное значение | — |
+| `groupId` | `long` | `0`, явное значение | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
+| `nameCase` | `string` | явное значение | Падеж для склонения имени и фамилии участников. |
+| `chatIds` | `IEnumerable<long>` | явное значение | — |
 
 </div>
 

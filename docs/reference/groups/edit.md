@@ -31,13 +31,21 @@ int result = await api.Groups.EditAsync(parameters);
 
 Принимает объект `GroupsEditParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **GroupId** <br> `int` | Идентификатор сообщества. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **Title** <br> `string` | Заголовок (название) сообщества. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Description** <br> `string` | Описание сообщества. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Access** <br> `int?` | Тип доступа (0 — открытая, 1 — закрытая, 2 — частная). <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
-| **Website** <br> `string` | Адрес официального сайта сообщества. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `GroupId` | `int` | `group_id` | `0` | Идентификатор сообщества. |
+| `Title` | `string` | `title` | `null` | Заголовок (название) сообщества. |
+| `Description` | `string` | `description` | `null` | Описание сообщества. |
+| `ScreenName` | `string` | `screen_name` | `null` | — |
+| `Website` | `string` | `website` | `null` | Адрес официального сайта сообщества. |
+| `Wall` | `int` | `wall` | `-1` | — |
+| `Topics` | `bool?` | `topics` | `null` | — |
+| `Adminlist` | `bool?` | `adminlist` | `null` | — |
+| `TopicsAboveWall` | `bool?` | `topicsAboveWall` | `null` | — |
+| `HideFromGlobalFeed` | `bool?` | `hideFromGlobalFeed` | `null` | — |
+| `Audio` | `bool?` | `audio` | `null` | — |
+
+[Исходник `GroupsEditParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Groups/GroupsEditParams.cs)
 
 </div>
 

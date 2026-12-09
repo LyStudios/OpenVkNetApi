@@ -31,11 +31,17 @@ var topicsList = await api.Board.GetTopicsAsync(parameters);
 
 Принимает объект `BoardGetTopicsParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **GroupId** <br> `int` | Идентификатор сообщества, темы которого необходимо получить. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества тем. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество тем, которое необходимо получить. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 100</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `GroupId` | `int` | `group_id` | `0` | Идентификатор сообщества, темы которого необходимо получить. |
+| `TopicIds` | `string` | `topic_ids` | `""` | — |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества тем. |
+| `Count` | `int` | `count` | `10` | Количество тем, которое необходимо получить. |
+| `Extended` | `bool` | `extended` | `false` | — |
+| `Preview` | `bool` | `preview` | `false` | — |
+| `PreviewLength` | `int` | `preview_length` | `90` | — |
+
+[Исходник `BoardGetTopicsParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Board/BoardGetTopicsParams.cs)
 
 </div>
 

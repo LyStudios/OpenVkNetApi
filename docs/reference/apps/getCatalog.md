@@ -1,17 +1,13 @@
 <div class="vk-card">
 
-# apps.getCatalog
+# apps.getMiniAppsCatalog
 
 Возвращает каталог доступных мини-приложений OpenVK.
 
 # Вызов метода
 
 ```csharp
-var catalog = await api.Apps.GetCatalogAsync(
-    count: 30,
-    offset: 0,
-    extended: true
-);
+var catalog = await api.Apps.GetMiniAppsCatalogAsync(limit: 30);
 ```
 
 </div>
@@ -20,12 +16,14 @@ var catalog = await api.Apps.GetCatalogAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **count** <br> `int` | Количество возвращаемых приложений (по умолчанию 30). |
-| **offset** <br> `int` | Смещение относительно начала списка. |
-| **filter** <br> `string` | Фильтр каталога (например, `featured`). |
-| **extended** <br> `bool` | Возвращать ли расширенную информацию о приложениях. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `limit` | `int` | `0` | — |
+| `startFrom` | `string` | `""` | — |
+| `ref` | `string` | `""` | — |
+| `sectionId` | `int` | `0` | — |
+| `fields` | `UserFields` | `UserFields.None` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

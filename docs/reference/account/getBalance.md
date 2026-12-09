@@ -12,7 +12,7 @@
 
 ```csharp
 var balance = await api.Account.GetBalanceAsync();
-Console.WriteLine($"Баланс: {balance.Balance} голосов");
+Console.WriteLine($"Баланс: {balance.Votes} голосов");
 ```
 
 </div>
@@ -29,6 +29,6 @@ Console.WriteLine($"Баланс: {balance.Balance} голосов");
 
 # Результат
 
-Возвращает объект [AccountBalance](/reference/models/account/account-balance), содержащий информацию о балансе пользователя (`Balance` — дробное/целое число).
+Возвращает объект [AccountBalance](/reference/models/account/account-balance), содержащий информацию о балансе пользователя (`Votes` — дробное/целое число).
 
 </div>

@@ -19,10 +19,12 @@ long chatId = await api.Messages.CreateChatAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **userIds** <br> `IEnumerable<long>` | Идентификаторы пользователей, которых необходимо включить в беседу. <br> <span style="color: var(--vp-c-text-3)">список целых чисел, обязательный параметр</span> |
-| **title** <br> `string` | Название создаваемой беседы. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `title` | `string` | явное значение | Название создаваемой беседы. |
+| `userIds` | `IEnumerable<long>` | `null` | Идентификаторы пользователей, которых необходимо включить в беседу. |
+| `groupId` | `long` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

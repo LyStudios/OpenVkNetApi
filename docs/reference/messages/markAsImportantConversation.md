@@ -19,10 +19,12 @@ int result = await api.Messages.MarkAsImportantConversationAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **peerId** <br> `long` | Идентификатор диалога или беседы. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **important** <br> `bool` | `true` — отметить как важный диалог, `false` — снять отметку (по умолчанию true). <br> <span style="color: var(--vp-c-text-3)">логическое значение</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `peerId` | `long` | явное значение | Идентификатор диалога или беседы. |
+| `important` | `bool` | `true` | — |
+| `groupId` | `long` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

@@ -11,7 +11,7 @@
 # Вызов метода
 
 ```csharp
-NotificationsSettings settings = await api.Notifications.GetSettingsAsync();
+var settings = await api.Notifications.GetSettingsAsync();
 ```
 
 </div>

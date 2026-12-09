@@ -2,7 +2,7 @@
 
 # Объект UserCommon (Общая информация о пользователе)
 
-Представляет собой общую информацию о профиле пользователя. Наследует свойства [UserBase](/reference/models/users/user-base).
+Представляет собой общую информацию о профиле пользователя, включая базовые аватары и склонения имени по падежам. Наследует свойства [UserBase](/reference/models/users/user-base) (`Id`, `FirstName`, `LastName`, `Name`).
 
 </div>
 
@@ -12,17 +12,32 @@
 
 | Поле / Тип | Описание |
 | :--- | :--- |
-| **Nickname** <br> `string` | Никнейм/отчество пользователя (если задано). |
-| **FirstNameGen** <br> `string` | Имя пользователя в родительном падеже. |
-| **LastNameGen** <br> `string` | Фамилия пользователя в родительном падеже. |
-| **ScreenName** <br> `string` | Буквенный псевдоним (короткое имя) страницы (например, `id1` или `username`). |
-| **Sex** <br> `int?` | Пол пользователя (`1` — женский, `2` — мужской, `0` — не указан). |
-| **Bdate** <br> `string` | Дата рождения (в формате `D.M.YYYY` или `D.M`). |
-| **BdateVisibility** <br> `int?` | Видимость даты рождения в профиле. |
-| **Status** <br> `string` | Текстовый статус профиля. |
-| **StatusAudio** <br> `Audio` | Аудиозапись, транслируемая в статус профиля (если есть). |
-| **Photo** <br> `string` | URL-адрес главной фотографии профиля. |
-| **Photo50** / **Photo100** / **Photo200** <br> `string` | URL-адреса фотографий профиля в размерах 50x50, 100x100 и 200x200 пикселей. |
-| **PhotoMediumRec** <br> `string` | URL-адрес фотографии среднего размера. |
+| **Nickname** <br> `string` | Никнейм (отчество) пользователя (`nickname`). |
+| **ScreenName** <br> `string` | Короткое имя (буквенный псевдоним) страницы (например, `id1` или `username`; `screen_name`). |
+| **Sex** <br> `int?` | Пол пользователя (`1` — женский, `2` — мужской, `0` — не указан; `sex`). |
+| **Bdate** <br> `string` | Дата рождения (например, в формате `D.M.YYYY` или `D.M`; `bdate`). |
+| **BdateVisibility** <br> `int?` | Настройка видимости даты рождения в профиле (`bdate_visibility`). |
+| **Status** <br> `string` | Текстовый статус профиля (`status`). |
+| **Photo200** <br> `string` | URL квадратной фотографии профиля размером 200x200 пикселей (`photo_200`). |
+| **Photo50** <br> `string` | URL квадратной фотографии профиля размером 50x50 пикселей (`photo_50`). |
+| **Photo100** <br> `string` | URL квадратной фотографии профиля размером 100x100 пикселей (`photo_100`). |
+| **Photo** <br> `string` | URL основной фотографии профиля (`photo`). |
+| **PhotoRec** <br> `string` | Устаревший псевдоним поля `Photo50`, возвращаемый OpenVK (`photo_rec`). |
+| **PhotoMedium** <br> `string` | Устаревший псевдоним поля `Photo100`, возвращаемый OpenVK (`photo_medium`). |
+| **PhotoMediumRec** <br> `string` | URL фотографии профиля среднего размера (`photo_medium_rec`). |
+| **PhotoBig** <br> `string` | Устаревший псевдоним поля `Photo200`, возвращаемый OpenVK (`photo_big`). |
+| **FirstNameNom** <br> `string` | Имя пользователя в именительном падеже (`first_name_nom`). |
+| **LastNameNom** <br> `string` | Фамилия пользователя в именительном падеже (`last_name_nom`). |
+| **FirstNameGen** <br> `string` | Имя пользователя в родительном падеже (`first_name_gen`). |
+| **LastNameGen** <br> `string` | Фамилия пользователя в родительном падеже (`last_name_gen`). |
+| **FirstNameDat** <br> `string` | Имя пользователя в дательном падеже (`first_name_dat`). |
+| **LastNameDat** <br> `string` | Фамилия пользователя в дательном падеже (`last_name_dat`). |
+| **FirstNameAcc** <br> `string` | Имя пользователя в винительном падеже (`first_name_acc`). |
+| **LastNameAcc** <br> `string` | Фамилия пользователя в винительном падеже (`last_name_acc`). |
+| **FirstNameIns** <br> `string` | Имя пользователя в творительном падеже (`first_name_ins`). |
+| **LastNameIns** <br> `string` | Фамилия пользователя в творительном падеже (`last_name_ins`). |
+| **FirstNameAbl** <br> `string` | Имя пользователя в предложном падеже (`first_name_abl`). |
+| **LastNameAbl** <br> `string` | Фамилия пользователя в предложном падеже (`last_name_abl`). |
+| **StatusAudio** <br> [`Audio.Audio`](/reference/models/audio/audio) | Аудиозапись, транслируемая в статус профиля (`status_audio`). |
 
 </div>

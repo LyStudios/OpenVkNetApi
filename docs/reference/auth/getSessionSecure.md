@@ -7,7 +7,7 @@
 # Вызов метода
 
 ```csharp
-AuthSecureSession session = await api.Auth.GetSessionSecureAsync(
+var session = await api.Auth.GetSessionSecureAsync(
     login: "my_login",
     password: "my_password"
 );
@@ -19,13 +19,18 @@ AuthSecureSession session = await api.Auth.GetSessionSecureAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **login** <br> `string` | Логин пользователя. |
-| **password** <br> `string` | Пароль пользователя. |
-| **apiId** <br> `int?` | Идентификатор приложения. |
-| **clientId** <br> `string` | Идентификатор клиента. |
-| **code** <br> `string` | Код двухфакторной аутентификации (если требуется). |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `login` | `string` | `null`, явное значение | Логин пользователя. |
+| `password` | `string` | `null`, явное значение | Пароль пользователя. |
+| `apiId` | `int?` | `null`, явное значение | Идентификатор приложения. |
+| `clientId` | `string` | `null`, явное значение | Идентификатор клиента. |
+| `code` | `string` | `null`, явное значение | Код двухфакторной аутентификации (если требуется). |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
+| `username` | `string` | явное значение | — |
+| `digest` | `string` | явное значение | — |
+| `nonce` | `string` | явное значение | — |
+| `scope` | `string` | явное значение | — |
 
 </div>
 

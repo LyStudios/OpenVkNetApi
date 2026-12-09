@@ -22,9 +22,11 @@ var server = await api.Photos.GetMessagesUploadServerAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **peerId** <br> `int` | Идентификатор диалога или беседы. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `groupId` | `long` | `0` | — |
+| `peerId` | `long` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

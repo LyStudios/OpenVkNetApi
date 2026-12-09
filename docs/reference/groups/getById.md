@@ -12,11 +12,12 @@
 
 ```csharp
 using OpenVkNetApi.Models.RequestParameters.Groups;
+using OpenVkNetApi.Models.Enums;
 
 var parameters = new GroupsGetByIdParams
 {
     GroupIds = "1,2",
-    Fields = "description,members_count"
+    Fields = GroupFields.Description | GroupFields.MembersCount
 };
 
 var groupsList = await api.Groups.GetByIdAsync(parameters);
@@ -30,11 +31,15 @@ var groupsList = await api.Groups.GetByIdAsync(parameters);
 
 Принимает объект `GroupsGetByIdParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **GroupIds** <br> `string` | Список идентификаторов сообществ, разделенных запятыми. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр (если указан `GroupId`)</span> |
-| **GroupId** <br> `string` | Идентификатор одного сообщества (альтернатива списку `GroupIds`). <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Fields** <br> `string` | Список дополнительных полей, которые необходимо вернуть в объекте сообщества (например, `description,members_count,status`). <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `GroupIds` | `string` | `group_ids` | `""` | Список идентификаторов сообществ, разделенных запятыми. |
+| `GroupId` | `string` | `group_id` | `""` | Идентификатор одного сообщества (альтернатива списку `GroupIds`). |
+| `Fields` | `GroupFields` | `fields` | `GroupFields.None` | — |
+| `Offset` | `int` | `offset` | `0` | — |
+| `Count` | `int` | `count` | `500` | — |
+
+[Исходник `GroupsGetByIdParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Groups/GroupsGetByIdParams.cs)
 
 </div>
 

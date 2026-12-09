@@ -12,7 +12,7 @@
 
 ```csharp
 var subscription = await api.Queue.SubscribeAsync(
-    queueNames: new[] { "messages", "notifications" }
+    queueIds: new[] { "queue_id" }
 );
 ```
 
@@ -22,9 +22,12 @@ var subscription = await api.Queue.SubscribeAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **queueNames** <br> `IEnumerable<string>` | Список названий очередей для подписки. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `queueId` | `string` | `""` | — |
+| `queueIds` | `IEnumerable<string>` | `null` | Список названий очередей для подписки. |
+| `ts` | `int` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

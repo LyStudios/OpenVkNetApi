@@ -2,7 +2,7 @@
 
 # Объект CallsHistory (История звонков)
 
-Представляет историю звонков текущего пользователя.
+Представляет данные ответа истории звонков текущего пользователя.
 
 </div>
 
@@ -12,7 +12,10 @@
 
 | Поле / Тип | Описание |
 | :--- | :--- |
-| **Count** <br> `int` | Общее количество звонков в истории. |
-| **Items** <br> `List<CallItem>` | Список объектов звонков с участниками, статусами и длительностью. |
+| **Items** <br> `List<CallItem>` | Список записей звонков ([CallItem](/reference/models/calls/call-item)) (`items`). |
+| **Profiles** <br> `List<User>` | Список профилей пользователей ([User](/reference/models/users/user)), связанных со звонками (`profiles`). |
+| **Groups** <br> `List<Group>` | Список сообществ ([Group](/reference/models/groups/group)), связанных со звонками (`groups`). |
+| **Contacts** <br> `List<User>` | Список пользователей-контактов ([User](/reference/models/users/user)) (`contacts`). |
+| **HasMore** <br> `bool` | Признак наличия дополнительных звонков для пагинации (`has_more`). |
 
 </div>

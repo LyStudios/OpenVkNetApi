@@ -20,9 +20,10 @@ var counters = await api.Account.GetCountersAsync(filter: "friends,messages");
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **filter** <br> `string` | Список счетчиков, которые необходимо получить, разделенных запятыми (например, `friends,messages,notifications`). <br> <span style="color: var(--vp-c-text-3)">необязательный параметр, по умолчанию возвращаются все доступные счетчики</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `filter` | `string` | `""` | Список счетчиков, которые необходимо получить, разделенных запятыми (например, `friends,messages,notifications`). |
+| `cancellationToken` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

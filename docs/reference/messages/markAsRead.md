@@ -19,11 +19,17 @@ int result = await api.Messages.MarkAsReadAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **peerId** <br> `int?` | Идентификатор диалога/беседы. <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **startMessageId** <br> `int?` | Идентификатор сообщения, начиная с которого сообщения помечаются прочитанными. <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **messageIds** <br> `IEnumerable<int>` | Конкретный список ID сообщений. <br> <span style="color: var(--vp-c-text-3)">список целых чисел</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `messageIds` | `IEnumerable<long>` | `null`, явное значение | — |
+| `peerId` | `long` | `0`, явное значение | — |
+| `startMessageId` | `long` | `0`, явное значение | — |
+| `markConversationAsRead` | `bool` | `false`, явное значение | — |
+| `groupId` | `long` | `0`, явное значение | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
+| `userId` | `long?` | явное значение | — |
+| `chatId` | `long?` | явное значение | — |
+| `domain` | `string` | явное значение | — |
 
 </div>
 

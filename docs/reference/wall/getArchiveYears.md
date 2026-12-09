@@ -7,7 +7,7 @@
 # Вызов метода
 
 ```csharp
-List<int> years = await api.Wall.GetArchiveYearsAsync(
+var years = await api.Wall.GetArchiveYearsAsync(
     ownerId: 1
 );
 ```
@@ -18,9 +18,10 @@ List<int> years = await api.Wall.GetArchiveYearsAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **ownerId** <br> `int` | Идентификатор владельца стены (по умолчанию текущий пользователь). |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `ownerId` | `int` | явное значение | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

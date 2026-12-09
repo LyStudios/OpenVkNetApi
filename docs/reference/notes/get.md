@@ -30,13 +30,15 @@ var collection = await api.Notes.GetAsync(parameters);
 
 Принимает объект `NotesGetParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **NoteIds** <br> `string` | Список идентификаторов заметок пользователя через запятую. <br> <span style="color: var(--vp-c-text-3)">необязательный параметр</span> |
-| **UserId** <br> `int?` | Идентификатор пользователя, заметки которого нужно получить. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: текущий пользователь</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества заметок. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество заметок, которое необходимо получить. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 100</span> |
-| **Sort** <br> `int` | Сортировка результатов. <br> <span style="color: var(--vp-c-text-3)">целое число (0 — по дате добавления в порядке возрастания, 1 — по убыванию), по умолчанию: 0</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `UserId` | `int` | `user_id` | `0` | — |
+| `NoteIds` | `string` | `note_ids` | `""` | Список идентификаторов заметок пользователя через запятую. |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества заметок. |
+| `Count` | `int` | `count` | `10` | Количество заметок, которое необходимо получить. |
+| `Sort` | `int` | `sort` | `0` | Сортировка результатов. |
+
+[Исходник `NotesGetParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Notes/NotesGetParams.cs)
 
 </div>
 

@@ -7,7 +7,7 @@
 # Вызов метода
 
 ```csharp
-List<PhotoTag> tags = await api.Photos.GetTagsAsync(
+var tags = await api.Photos.GetTagsAsync(
     ownerId: 1,
     photoId: 10
 );
@@ -19,11 +19,12 @@ List<PhotoTag> tags = await api.Photos.GetTagsAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **ownerId** <br> `int` | Идентификатор владельца фотографии. |
-| **photoId** <br> `int` | Идентификатор фотографии. |
-| **accessKey** <br> `string` | Ключ доступа для приватных фото. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `ownerId` | `int` | `0` | Идентификатор владельца фотографии. |
+| `photoId` | `int` | `0` | Идентификатор фотографии. |
+| `pid` | `int` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

@@ -11,7 +11,7 @@
 ## Вызов метода
 
 ```csharp
-int noteId = await api.Notes.AddAsync(title, text);
+int noteId = await api.Notes.AddAsync("Заголовок", "Текст заметки");
 ```
 
 </div>
@@ -20,10 +20,11 @@ int noteId = await api.Notes.AddAsync(title, text);
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **title** <br> `string` | Заголовок заметки. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **text** <br> `string` | Текст заметки. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `title` | `string` | явное значение | Заголовок заметки. |
+| `text` | `string` | явное значение | Текст заметки. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

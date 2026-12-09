@@ -31,12 +31,16 @@ int commentId = await api.Board.CreateCommentAsync(parameters);
 
 Принимает объект `BoardCreateCommentParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **GroupId** <br> `int` | Идентификатор сообщества, в котором находится тема. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **TopicId** <br> `int` | Идентификатор темы обсуждения. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **Message** <br> `string` | Текст комментария. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **FromGroup** <br> `bool?` | Публиковать ли комментарий от имени сообщества (доступно только администраторам). <br> <span style="color: var(--vp-c-text-3)">логический тип, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `GroupId` | `int` | `group_id` | `0` | Идентификатор сообщества, в котором находится тема. |
+| `TopicId` | `int` | `topic_id` | `0` | Идентификатор темы обсуждения. |
+| `Message` | `string` | `message` | `""` | Текст комментария. |
+| `FromGroup` | `bool` | `from_group` | `true` | — |
+| `StickerId` | `int?` | `sticker_id` | `null` | — |
+| `Attachments` | `string` | `attachments` | `null` | — |
+
+[Исходник `BoardCreateCommentParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Board/BoardCreateCommentParams.cs)
 
 </div>
 

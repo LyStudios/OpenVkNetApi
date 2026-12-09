@@ -11,11 +11,13 @@
 # Вызов метода
 
 ```csharp
-using var stream = File.OpenRead("picture.jpg");
-List<Photo> photos = await api.Photos.UploadMessagesPhotoAsync(
-    photoStream: stream,
-    fileName: "picture.jpg"
-);
+using (var stream = File.OpenRead("picture.jpg"))
+{
+    var photos = await api.Photos.UploadMessagesPhotoAsync(
+        photoStream: stream,
+        fileName: "picture.jpg"
+    );
+}
 ```
 
 </div>
@@ -24,10 +26,13 @@ List<Photo> photos = await api.Photos.UploadMessagesPhotoAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **photoStream** <br> `Stream` | Поток с бинарными данными фотографии. |
-| **fileName** <br> `string` | Имя файла фотографии. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `photoStream` | `Stream` | явное значение | Поток с бинарными данными фотографии. |
+| `fileName` | `string` | явное значение | Имя файла фотографии. |
+| `groupId` | `long` | `0` | — |
+| `peerId` | `long` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

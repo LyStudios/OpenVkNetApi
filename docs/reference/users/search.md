@@ -15,7 +15,7 @@ using OpenVkNetApi.Models.RequestParameters.Users;
 
 var parameters = new UsersSearchParams
 {
-    Query = "Иван",
+    Q = "Иван",
     Count = 10
 };
 
@@ -30,12 +30,26 @@ var searchResult = await api.Users.SearchAsync(parameters);
 
 Принимает объект `UsersSearchParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Query** <br> `string` | Поисковый запрос (имя, фамилия, никнейм). <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **Offset** <br> `int` | Смещение относительно начала выборки. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество пользователей, которое необходимо получить. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 1000</span> |
-| **Fields** <br> `string` | Дополнительные поля профилей через запятую. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Q` | `string` | `q` | `null` | Поисковый запрос (имя, фамилия, никнейм). |
+| `Fields` | `UserFields` | `fields` | `UserFields.None` | — |
+| `Offset` | `int` | `offset` | `0` | Смещение относительно начала выборки. |
+| `Count` | `int` | `count` | `100` | Количество пользователей, которое необходимо получить. |
+| `City` | `string` | `city` | `""` | — |
+| `Hometown` | `string` | `hometown` | `""` | — |
+| `Sex` | `int` | `sex` | `3` | — |
+| `Status` | `int` | `status` | `0` | — |
+| `Online` | `bool` | `online` | `false` | — |
+| `Sort` | `int` | `sort` | `0` | — |
+| `PolitViews` | `int` | `polit_views` | `0` | — |
+| `FavMusic` | `string` | `fav_music` | `""` | — |
+| `FavFilms` | `string` | `fav_films` | `""` | — |
+| `FavShows` | `string` | `fav_shows` | `""` | — |
+| `FavBooks` | `string` | `fav_books` | `""` | — |
+| `Interests` | `string` | `interests` | `""` | — |
+
+[Исходник `UsersSearchParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Users/UsersSearchParams.cs)
 
 </div>
 

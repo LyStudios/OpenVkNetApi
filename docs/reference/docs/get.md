@@ -31,12 +31,16 @@ var docsCollection = await api.Docs.GetAsync(parameters);
 
 Принимает объект `DocsGetParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Count** <br> `int` | Количество документов, которое необходимо вернуть. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 2000</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества документов. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Type** <br> `int?` | Тип документов для фильтрации (например, 1 — книги, 2 — гифки и др.). <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
-| **OwnerId** <br> `int?` | Идентификатор владельца документов (если не передан, возвращаются документы текущего пользователя). <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Count` | `int` | `count` | `30` | Количество документов, которое необходимо вернуть. |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества документов. |
+| `Type` | `int` | `type` | `-1` | — |
+| `OwnerId` | `int?` | `owner_id` | `null` | Идентификатор владельца документов (если не передан, возвращаются документы текущего пользователя). |
+| `ReturnTags` | `bool` | `return_tags` | `false` | — |
+| `Order` | `int` | `order` | `0` | — |
+
+[Исходник `DocsGetParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Docs/DocsGetParams.cs)
 
 </div>
 

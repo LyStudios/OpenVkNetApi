@@ -30,11 +30,20 @@ var updates = await api.Messages.GetLongPollHistoryAsync(parameters);
 
 Принимает объект `MessagesGetLongPollHistoryParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Ts** <br> `long` | Последнее известное значение таймштампа событий Long Poll. <br> <span style="color: var(--vp-c-text-3)">длинное целое число, обязательный параметр</span> |
-| **Pts** <br> `int` | Идентификатор последнего полученного события в истории диалогов. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **MsgsLimit** <br> `int` | Максимальное количество сообщений, которое необходимо вернуть. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 200</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Ts` | `long` | `ts` | `-1` | Последнее известное значение таймштампа событий Long Poll. |
+| `PreviewLength` | `int` | `preview_length` | `0` | — |
+| `EventsLimit` | `int` | `events_limit` | `1000` | — |
+| `MsgsLimit` | `int` | `msgs_limit` | `1000` | Максимальное количество сообщений, которое необходимо вернуть. |
+| `GroupId` | `long?` | `group_id` | `null` | — |
+| `Pts` | `long?` | `pts` | `null` | — |
+| `LongPollVersion` | `int?` | `lp_version` | `null` | — |
+| `UserFields` | `UserFields` | `fields` | `None` | Типизированные поля профиля. |
+| `Fields` | `string` | `fields` | `null` | — |
+| `Onlines` | `bool?` | `onlines` | `null` | — |
+
+[Исходник `MessagesGetLongPollHistoryParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Messages/MessagesGetLongPollHistoryParams.cs)
 
 </div>
 
@@ -45,3 +54,7 @@ var updates = await api.Messages.GetLongPollHistoryAsync(parameters);
 Возвращает объект [LongPollHistory](/reference/models/messages/long-poll-history), содержащий списки новых сообщений, измененных статусов и профилей участников.
 
 </div>
+
+OpenVK-IM возвращает `new_pts` и `new_ts`. Для продолжения запроса используйте `PersistentCursor` и `NewTs`. Свойство `NewPts` сохранено как 32-битное представление и выбрасывает `OverflowException`, если курсор превышает его диапазон. Модель также принимает связанные профили сообществ в `Groups`.
+
+Задавайте дополнительные поля через `MessagesGetLongPollHistoryParams.UserFields`. Если явно задано строковое свойство `Fields`, оно имеет приоритет.

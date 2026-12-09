@@ -36,13 +36,16 @@ var users = await api.Likes.GetListExtendedAsync(parameters);
 
 Принимает объект `LikesGetListParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Type** <br> `string` | Тип объекта (например, `post`, `comment`, `photo`). <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **OwnerId** <br> `int` | Идентификатор владельца объекта. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **ItemId** <br> `int` | Уникальный идентификатор объекта. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества пользователей. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество пользователей, которое необходимо вернуть. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 100, максимум: 1000</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Type` | `string` | `type` | `null` | Тип объекта (например, `post`, `comment`, `photo`). |
+| `OwnerId` | `int` | `owner_id` | `0` | Идентификатор владельца объекта. |
+| `ItemId` | `int` | `item_id` | `0` | Уникальный идентификатор объекта. |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества пользователей. |
+| `Count` | `int` | `count` | `10` | Количество пользователей, которое необходимо вернуть. |
+| `SkipOwn` | `bool` | `skip_own` | `false` | — |
+
+[Исходник `LikesGetListParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Likes/LikesGetListParams.cs)
 
 </div>
 

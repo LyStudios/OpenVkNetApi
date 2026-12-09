@@ -1,16 +1,13 @@
 <div class="vk-card">
 
-# stats.track
+# stats.trackEvents
 
 Отправляет событие аналитики или статистики использования приложения на сервер.
 
 # Вызов метода
 
 ```csharp
-bool ok = await api.Stats.TrackAsync(
-    key: "app_open",
-    value: 1
-);
+bool ok = await api.Stats.TrackEventsAsync(events: "[]");
 ```
 
 </div>
@@ -19,10 +16,10 @@ bool ok = await api.Stats.TrackAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **key** <br> `string` | Ключ метрики или название события. |
-| **value** <br> `int` | Числовое значение метрики (по умолчанию 1). |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `events` | `string` | `""` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

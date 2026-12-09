@@ -7,8 +7,7 @@
 # Вызов метода
 
 ```csharp
-Collection<StickerPack> packs = await api.Stickers.GetAsync(
-    filter: "available",
+var packs = await api.Stickers.GetAsync(
     count: 50
 );
 ```
@@ -19,12 +18,12 @@ Collection<StickerPack> packs = await api.Stickers.GetAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **stickerPackIds** <br> `IEnumerable<int>` | Идентификаторы интересующих наборов стикеров. <br> <span style="color: var(--vp-c-text-3)">список целых чисел</span> |
-| **filter** <br> `string` | Фильтр возвращаемых наборов (`"available"`, `"purchased"`, `"promoted"`). <br> <span style="color: var(--vp-c-text-3)">строка</span> |
-| **offset** <br> `int?` | Смещение относительно начала списка. <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **count** <br> `int?` | Количество возвращаемых наборов (по умолчанию 30). <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `userId` | `int` | `0` | — |
+| `count` | `int` | `50` | — |
+| `offset` | `int` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

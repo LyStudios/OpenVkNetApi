@@ -20,11 +20,12 @@ var note = await api.Notes.GetByIdAsync(noteId: 12, ownerId: 1);
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **noteId** <br> `int` | Идентификатор заметки. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **ownerId** <br> `int` | Идентификатор владельца заметки. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **needWiki** <br> `bool` | Возвращать ли текст заметки в разметке wiki. <br> <span style="color: var(--vp-c-text-3)">логический тип, по умолчанию: false</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `noteId` | `int` | явное значение | Идентификатор заметки. |
+| `ownerId` | `int` | явное значение | Идентификатор владельца заметки. |
+| `needWiki` | `bool` | `false` | Возвращать ли текст заметки в разметке wiki. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

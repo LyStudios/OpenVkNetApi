@@ -7,7 +7,7 @@
 ## Вызов метода
 
 ```csharp
-Collection<FriendList> lists = await api.Friends.GetListsAsync();
+var lists = await api.Friends.GetListsAsync();
 ```
 
 </div>

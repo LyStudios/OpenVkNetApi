@@ -12,7 +12,7 @@
 
 ```csharp
 var pushSettings = await api.Account.GetPushSettingsAsync(
-    deviceId: "device_token_xyz"
+    token: "device_token_xyz"
 );
 ```
 
@@ -22,9 +22,11 @@ var pushSettings = await api.Account.GetPushSettingsAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **deviceId** <br> `string` | Идентификатор устройства для push-уведомлений. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `token` | `string` | `""` | Идентификатор устройства для push-уведомлений. |
+| `peerId` | `long` | `0` | — |
+| `cancellationToken` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 
@@ -35,3 +37,5 @@ var pushSettings = await api.Account.GetPushSettingsAsync(
 Возвращает [AccountPushSettings](/reference/models/account/account-push-settings) с флагами включенных категорий уведомлений.
 
 </div>
+
+`AccountPushSettings.Sound` имеет тип `int?`. Если IM Broker возвращает JSON `true` или `false`, библиотека преобразует значение в `1` или `0`.

@@ -15,7 +15,7 @@ using OpenVkNetApi.Models.RequestParameters.Newsfeed;
 
 var parameters = new NewsfeedGetByTypeParams
 {
-    Type = "photo",
+    FeedType = "top",
     Count = 10
 };
 
@@ -30,12 +30,19 @@ var photoNews = await api.Newsfeed.GetByTypeAsync(parameters);
 
 Принимает объект `NewsfeedGetByTypeParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Type** <br> `string` | Тип возвращаемых новостей (например, `photo` — новости с фотографиями, `post` — посты на стене). <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **Count** <br> `int` | Количество записей, которое необходимо получить. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 100</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества записей. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **StartFrom** <br> `string` | Идентификатор для получения следующей страницы результатов. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `FeedType` | `string` | `feed_type` | `"top"` | Тип возвращаемых новостей (например, `photo` — новости с фотографиями, `post` — посты на стене). |
+| `Fields` | `UserFields` | `fields` | `UserFields.None` | — |
+| `StartFrom` | `string` | `start_from` | `"0"` | Идентификатор для получения следующей страницы результатов. |
+| `StartTime` | `int` | `start_time` | `0` | — |
+| `EndTime` | `int` | `end_time` | `0` | — |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества записей. |
+| `Count` | `int` | `count` | `30` | Количество записей, которое необходимо получить. |
+| `Extended` | `bool` | `extended` | `false` | — |
+| `ReturnBanned` | `bool` | `return_banned` | `false` | — |
+
+[Исходник `NewsfeedGetByTypeParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Newsfeed/NewsfeedGetByTypeParams.cs)
 
 </div>
 

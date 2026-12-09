@@ -32,12 +32,16 @@ int result = await api.Docs.EditAsync(parameters);
 
 Принимает объект `DocsEditParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **OwnerId** <br> `int` | Идентификатор владельца документа. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **DocId** <br> `int` | Идентификатор документа. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **Title** <br> `string` | Новый заголовок (название) документа. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Tags** <br> `string` | Новые теги для документа, разделенные запятыми. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `OwnerId` | `int` | `owner_id` | `0` | Идентификатор владельца документа. |
+| `DocId` | `int` | `doc_id` | `0` | Идентификатор документа. |
+| `Title` | `string` | `title` | `""` | Новый заголовок (название) документа. |
+| `Tags` | `string` | `tags` | `""` | Новые теги для документа, разделенные запятыми. |
+| `FolderId` | `int?` | `folder_id` | `0` | — |
+| `OwnerHidden` | `bool?` | `owner_hidden` | `null` | — |
+
+[Исходник `DocsEditParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Docs/DocsEditParams.cs)
 
 </div>
 

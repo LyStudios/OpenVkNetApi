@@ -2,7 +2,7 @@
 
 # Объект WallGetComments (Результат получения списка комментариев)
 
-Содержит список комментариев к записи на стене с метаданными ветки и правами доступа.
+Содержит ответ метода `wall.getComments` со списком комментариев к записи на стене, счётчиками, правами доступа и расширенными профилями.
 
 </div>
 
@@ -12,12 +12,13 @@
 
 | Поле / Тип | Описание |
 | :--- | :--- |
-| **Count** <br> `int` | Общее число комментариев к записи. |
-| **Items** <br> `List<WallComment>` | Список комментариев первого уровня [WallComment](/reference/models/comments/wall-comment). |
-| **CurrentLevelCount** <br> `int` | Число комментариев на текущем уровне вложенности. |
-| **CanPost** <br> `bool` | Может ли текущий пользователь комментировать эту запись. |
-| **ShowReplyButton** <br> `bool` | Нужно ли отображать кнопку ответа. |
-| **GroupsCanPost** <br> `bool` | Могут ли сообщества оставлять комментарии к записи. |
-| **Profiles** <br> `List<ProfileInfo>` | Профили пользователей-авторов комментариев. |
+| **Count** <br> `int` | Общее количество комментариев к записи (`count`). |
+| **Items** <br> `List<WallComment>` | Список комментариев [WallComment](/reference/models/comments/wall-comment) (`items`). |
+| **CurrentLevelCount** <br> `int` | Количество комментариев на текущем уровне вложенности (`current_level_count`). |
+| **CanPost** <br> `bool` | Указывает, может ли текущий пользователь оставлять комментарии к этой записи (`can_post`). |
+| **ShowReplyButton** <br> `bool` | Указывает, нужно ли отображать кнопку ответа (`show_reply_button`). |
+| **GroupsCanPost** <br> `bool` | Указывает, могут ли сообщества оставлять комментарии (`groups_can_post`). |
+| **Profiles** <br> `List<ProfileInfo>` | Список профилей пользователей [ProfileInfo](/reference/models/account/profile-info), связанных с комментариями, при запросе с `extended=1` (`profiles`). |
+| **Groups** <br> `List<Group>` | Список профилей сообществ [Group](/reference/models/groups/group), связанных с комментариями, при запросе с `extended=1` (`groups`). |
 
 </div>

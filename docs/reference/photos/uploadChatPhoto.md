@@ -11,12 +11,14 @@
 # Вызов метода
 
 ```csharp
-using var stream = File.OpenRead("chat_avatar.jpg");
-ChatPhotoUploadResult result = await api.Photos.UploadChatPhotoAsync(
-    photoStream: stream,
-    fileName: "chat_avatar.jpg",
-    chatId: 1
-);
+using (var stream = File.OpenRead("chat_avatar.jpg"))
+{
+    var result = await api.Photos.UploadChatPhotoAsync(
+        photoStream: stream,
+        fileName: "chat_avatar.jpg",
+        chatId: 1
+    );
+}
 ```
 
 </div>
@@ -25,12 +27,13 @@ ChatPhotoUploadResult result = await api.Photos.UploadChatPhotoAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **photoStream** <br> `Stream` | Поток с бинарными данными изображения. |
-| **fileName** <br> `string` | Имя файла изображения (например, `"image.png"`). |
-| **chatId** <br> `int` | Идентификатор беседы. |
-| **groupId** <br> `int` | Идентификатор сообщества (если чат принадлежит группе). |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `photoStream` | `Stream` | явное значение | Поток с бинарными данными изображения. |
+| `fileName` | `string` | явное значение | Имя файла изображения (например, `"image.png"`). |
+| `chatId` | `long` | явное значение | — |
+| `groupId` | `long` | `0` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

@@ -2,7 +2,7 @@
 
 # Объект BoardTopics (Список тем обсуждений)
 
-Представляет собой список тем обсуждения в сообществе с дополнительными метаданными.
+Представляет собой коллекцию тем обсуждений в сообществе с дополнительными метаданными. Наследует свойства `ExtendedCollection<BoardTopic>` ([ExtendedCollection](/reference/models/extended-collection) и [Collection](/reference/models/collection)): `Count`, `Items` (`List<BoardTopic>`), `Profiles`, `Groups` и `NextFrom`.
 
 </div>
 
@@ -12,8 +12,8 @@
 
 | Поле / Тип | Описание |
 | :--- | :--- |
-| **Items** <br> `List<BoardTopic>` | Список тем обсуждений сообщества. |
-| **Count** <br> `int` | Общее количество тем в сообществе. |
-| **CanAddTopics** <br> `bool?` | Может ли текущий пользователь создавать новые темы в данном сообществе. |
+| **CanAddTopics** <br> `bool?` | Указывает, может ли текущий пользователь создавать новые темы в данном сообществе (`can_add_topics`). |
+| **DefaultOrder** <br> `int?` | Порядок сортировки тем по умолчанию, возвращаемый OpenVK (`default_order`). |
+| **Topics** <br> `List<BoardTopic>` | Устаревший псевдоним поля `items` со списком тем [BoardTopic](/reference/models/board/board-topic), возвращаемый методом `board.getTopics` (`topics`). |
 
 </div>

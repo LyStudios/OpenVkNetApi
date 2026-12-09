@@ -24,13 +24,15 @@ int result = await api.Account.SetSilenceModeAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **token** <br> `string` | Токен устройства. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **deviceId** <br> `string` | Уникальный идентификатор устройства. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
-| **time** <br> `int?` | Период тишины в секундах (например, `3600`), `-1` для бессрочного отключения или `0` для снятия режима тишины. <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **peerId** <br> `int?` | Идентификатор диалога/беседы, для которого настраивается режим (если не задан — режим применяется ко всем уведомлениям). <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **sound** <br> `int?` | Включать ли звуковое оповещение (`1` — со звуком, `0` — без звука). <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `token` | `string` | явное значение | Токен устройства. |
+| `time` | `int` | `0`, явное значение | — |
+| `peerId` | `long` | `0`, явное значение | — |
+| `sound` | `int` | `0`, явное значение | — |
+| `cancellationToken` | `CancellationToken` | `default` | Отмена операции. |
+| `disabledMentions` | `int?` | явное значение | — |
+| `disabledMassMentions` | `int?` | явное значение | — |
 
 </div>
 

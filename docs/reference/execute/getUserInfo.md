@@ -7,7 +7,7 @@
 ## Вызов метода
 
 ```csharp
-ExecuteUserInfo userInfo = await api.Execute.GetUserInfoAsync();
+var userInfo = await api.Execute.GetUserInfoAsync();
 ```
 
 </div>
@@ -16,9 +16,10 @@ ExecuteUserInfo userInfo = await api.Execute.GetUserInfoAsync();
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **fields** <br> `UserFields` | Список дополнительных полей профиля пользователя для возврата. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `fields` | `UserFields` | `UserFields.None` | Список дополнительных полей профиля пользователя для возврата. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

@@ -7,7 +7,7 @@
 # Вызов метода
 
 ```csharp
-ExtendedCollection<HistoryAttachmentItem> attachments = await api.Messages.GetHistoryAttachmentsAsync(
+var attachments = await api.Messages.GetHistoryAttachmentsAsync(
     peerId: 2000000001,
     mediaType: "photo",
     count: 30
@@ -20,14 +20,22 @@ ExtendedCollection<HistoryAttachmentItem> attachments = await api.Messages.GetHi
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **peerId** <br> `long` | Идентификатор диалога/беседы. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **mediaType** <br> `string` | Тип искомых вложений (`"photo"`, `"video"`, `"audio"`, `"doc"`, `"link"`, `"market"`). По умолчанию `"photo"`. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
-| **startFrom** <br> `string` | Курсор пагинации для получения следующей страницы результатов. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
-| **count** <br> `int?` | Количество возвращаемых вложений (по умолчанию 30, максимум 200). <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
-| **photoSizes** <br> `bool?` | Возвращать ли расширенные размеры фотографий. <br> <span style="color: var(--vp-c-text-3)">логическое значение</span> |
-| **fields** <br> `string` | Дополнительные поля профилей авторов. <br> <span style="color: var(--vp-c-text-3)">строка</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `peerId` | `long` | явное значение | Идентификатор диалога/беседы. |
+| `mediaType` | `string` | `"photo"`, явное значение | — |
+| `startFrom` | `string` | `""`, явное значение | Курсор пагинации для получения следующей страницы результатов. |
+| `count` | `int` | `30`, явное значение | — |
+| `photoSizes` | `bool` | `false`, явное значение | — |
+| `fields` | `UserFields` | `UserFields.None`, явное значение | — |
+| `groupId` | `long` | `0`, явное значение | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
+| `extended` | `int?` | явное значение | — |
+| `preserveOrder` | `int?` | явное значение | — |
+| `maxForwardsLevel` | `int?` | явное значение | — |
+| `userId` | `long?` | явное значение | — |
+| `chatId` | `long?` | явное значение | — |
+| `domain` | `string` | явное значение | — |
 
 </div>
 

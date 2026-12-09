@@ -20,9 +20,10 @@ var resolvedObject = await api.Utils.ResolveScreenNameAsync("durov");
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **screenName** <br> `string` | Короткое буквенно-цифровое имя страницы. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `screenName` | `string` | явное значение | Короткое буквенно-цифровое имя страницы. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

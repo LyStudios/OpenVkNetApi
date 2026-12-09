@@ -31,14 +31,15 @@ var poll = await api.Polls.CreateAsync(parameters);
 
 Принимает объект `PollsCreateParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Question** <br> `string` | Текст вопроса опроса. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **IsAnonymous** <br> `bool` | Анонимный ли опрос. <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
-| **Multiple** <br> `bool` | Можно ли выбрать несколько вариантов ответа. <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
-| **EndDate** <br> `long?` | Дата окончания опроса в формате Unix-time. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: нет ограничения</span> |
-| **OwnerId** <br> `int?` | Идентификатор владельца (например, сообщества), в котором создается опрос. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: текущий пользователь</span> |
-| **Answers** <br> `IEnumerable<string>` | Коллекция вариантов ответов опроса. Автоматически сериализуется в JSON перед отправкой. <br> <span style="color: var(--vp-c-text-3)">коллекция строк, обязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Question` | `string` | `question` | `null` | Текст вопроса опроса. |
+| `DisableUnvote` | `bool` | `disable_unvote` | `false` | — |
+| `IsAnonymous` | `bool` | `is_anonymous` | `false` | Анонимный ли опрос. |
+| `IsMultiple` | `bool` | `is_multiple` | `false` | — |
+| `EndDate` | `int` | `end_date` | `0` | — |
+
+[Исходник `PollsCreateParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Polls/PollsCreateParams.cs)
 
 </div>
 

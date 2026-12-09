@@ -31,13 +31,20 @@ var result = await api.Account.SaveProfileInfoAsync(parameters);
 
 Принимает объект `SaveProfileInfoParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **FirstName** <br> `string` | Имя пользователя. <br> <span style="color: var(--vp-c-text-3)">необязательный параметр</span> |
-| **LastName** <br> `string` | Фамилия пользователя. <br> <span style="color: var(--vp-c-text-3)">необязательный параметр</span> |
-| **Status** <br> `string` | Статус пользователя (подпись под именем). <br> <span style="color: var(--vp-c-text-3)">необязательный параметр</span> |
-| **Bdate** <br> `string` | Дата рождения в формате `D.M.YYYY` или `D.M`. <br> <span style="color: var(--vp-c-text-3)">необязательный параметр</span> |
-| **Gender** <br> `int?` | Пол (0 — не указан, 1 — женский, 2 — мужской). <br> <span style="color: var(--vp-c-text-3)">необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `FirstName` | `string` | `first_name` | `""` | Имя пользователя. |
+| `LastName` | `string` | `last_name` | `""` | Фамилия пользователя. |
+| `ScreenName` | `string` | `screen_name` | `""` | — |
+| `Sex` | `int` | `sex` | `-1` | — |
+| `Relation` | `int` | `relation` | `-1` | — |
+| `Birthdate` | `string` | `bdate` | `""` | — |
+| `BirthdateVisibility` | `int` | `bdate_visibility` | `-1` | — |
+| `HomeTown` | `string` | `home_town` | `""` | — |
+| `Status` | `string` | `status` | `""` | Статус пользователя (подпись под именем). |
+| `Telegram` | `string` | `telegram` | `null` | — |
+
+[Исходник `SaveProfileInfoParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Account/SaveProfileInfoParams.cs)
 
 </div>
 

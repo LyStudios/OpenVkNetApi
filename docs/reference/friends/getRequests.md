@@ -31,11 +31,18 @@ var requests = await api.Friends.GetRequestsAsync(parameters);
 
 Принимает объект `FriendsGetRequestsParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Out** <br> `bool` | Направление заявок: `false` — входящие заявки, `true` — исходящие заявки. <br> <span style="color: var(--vp-c-text-3)">логический тип, по умолчанию: false</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества заявок. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество возвращаемых заявок. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 100, максимум: 1000</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Fields` | `UserFields` | `fields` | `UserFields.None` | — |
+| `Out` | `bool` | `out` | `false` | Направление заявок: `false` — входящие заявки, `true` — исходящие заявки. |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества заявок. |
+| `Count` | `int` | `count` | `100` | Количество возвращаемых заявок. |
+| `Extended` | `bool` | `extended` | `false` | — |
+| `Suggested` | `bool` | `suggested` | `false` | — |
+| `NeedMessages` | `bool?` | `need_messages` | `null` | — |
+| `NeedMutual` | `bool?` | `need_mutual` | `null` | — |
+
+[Исходник `FriendsGetRequestsParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Friends/FriendsGetRequestsParams.cs)
 
 </div>
 

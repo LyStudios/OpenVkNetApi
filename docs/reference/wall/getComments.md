@@ -31,17 +31,18 @@ var commentsData = await api.Wall.GetCommentsAsync(parameters);
 
 Принимает объект `WallGetCommentsParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **OwnerId** <br> `int?` | Идентификатор владельца записи на стене. Для сообщества укажите отрицательное значение. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: текущий пользователь</span> |
-| **PostId** <br> `int` | Идентификатор записи на стене. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **NeedLikes** <br> `bool` | Возвращать ли лайки к комментариям. <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
-| **StartCommentId** <br> `int?` | Начальный идентификатор комментария для выборки. <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
-| **Offset** <br> `int` | Смещение относительно начала выборки комментариев. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество комментариев, которое необходимо получить. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 100</span> |
-| **Sort** <br> `string` | Порядок сортировки комментариев (`asc` — по возрастанию даты, `desc` — по убыванию). <br> <span style="color: var(--vp-c-text-3)">строка, по умолчанию: "asc"</span> |
-| **PreviewLength** <br> `int` | Максимальная длина превью текста. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Extended** <br> `bool` | Возвращать ли дополнительную информацию о профилях и сообществах авторов комментариев. <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `OwnerId` | `int` | `owner_id` | `0` | — |
+| `PostId` | `int` | `post_id` | `0` | Идентификатор записи на стене. |
+| `NeedLikes` | `bool` | `need_likes` | `true` | Возвращать ли лайки к комментариям. |
+| `Offset` | `int` | `offset` | `0` | Смещение относительно начала выборки комментариев. |
+| `Count` | `int` | `count` | `10` | Количество комментариев, которое необходимо получить. |
+| `Fields` | `UserFields` | `fields` | `UserFields.None` | — |
+| `Sort` | `string` | `sort` | `"asc"` | Порядок сортировки комментариев (`asc` — по возрастанию даты, `desc` — по убыванию). |
+| `Extended` | `bool` | `extended` | `false` | Возвращать ли дополнительную информацию о профилях и сообществах авторов комментариев. |
+
+[Исходник `WallGetCommentsParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Wall/WallGetCommentsParams.cs)
 
 </div>
 

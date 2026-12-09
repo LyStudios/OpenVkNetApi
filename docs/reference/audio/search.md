@@ -30,11 +30,19 @@ var searchResult = await api.Audio.SearchAsync(parameters);
 
 Принимает объект `AudioSearchParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Query** <br> `string` | Текст поискового запроса. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **Count** <br> `int` | Количество возвращаемых треков. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 30, максимум: 300</span> |
-| **Offset** <br> `int` | Смещение выборки. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Query` | `string` | `q` | `null` | Текст поискового запроса. |
+| `AutoComplete` | `bool` | `auto_complete` | `false` | — |
+| `Lyrics` | `bool` | `lyrics` | `false` | — |
+| `PerformerOnly` | `bool` | `performer_only` | `false` | — |
+| `Sort` | `int` | `sort` | `2` | — |
+| `SearchOwn` | `bool` | `search_own` | `false` | — |
+| `Offset` | `int` | `offset` | `0` | Смещение выборки. |
+| `Count` | `int` | `count` | `30` | Количество возвращаемых треков. |
+| `Hash` | `string` | `hash` | `null` | — |
+
+[Исходник `AudioSearchParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Audio/AudioSearchParams.cs)
 
 </div>
 

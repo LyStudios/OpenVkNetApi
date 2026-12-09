@@ -20,9 +20,10 @@ int id = await api.Pay.GetIdByMarketingIdAsync(marketingId: "promo_partner_12");
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **marketingId** <br> `string` | Маркетинговый идентификатор. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `marketingId` | `string` | явное значение | Маркетинговый идентификатор. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

@@ -15,14 +15,12 @@
 
 ## Возможности
 
-- **Нативный клиент OpenVK:** Работает по спецификации нативной версии API `5.9999`, корректно обрабатывая плоские ответы ошибок OpenVK, авторизацию OAuth/2FA и уникальные возможности платформы.
-- **Полная асинхронность:** Все сетевые запросы и дисковые операции по умолчанию асинхронные с полноценной поддержкой `CancellationToken` во всех методах.
-- **Строгая типизация:** Полный маппинг моделей OpenVK (профили, группы, сообщения, музыка, видео, стена, вложения и др.) в классы C#.
-- **Надежный сервис Long Poll:** Высокопроизводительное прослушивание событий сервера в фоновом режиме, включая:
-  - События получения новых сообщений.
-  - Оповещения о вводе текста в реальном времени (`Пользователь пишет сообщение...`) в личных диалогах.
-  - Автоматическое определение протокола сервера, обновление ключа сессии и экспоненциальный retry backoff при сбоях сети.
-- **Максимальная портируемость:** Разработана на `.NET Standard 1.1` с минимумом зависимостей (`Newtonsoft.Json`), совместима с современным .NET (Core/5/6/7/8/9), классическим .NET Framework, Xamarin, Unity и ретро-платформами вроде Windows Phone 8.1 / Windows 10 Mobile.
+- Нативная версия OpenVK API `5.9999` и типизированные методы для пользователей, сообществ, сообщений и медиа.
+- Вход по паролю, обработка запроса 2FA, существующий токен и опциональная Bearer-аутентификация.
+- Long Poll для событий сообщений, набора текста, бесед и счётчиков непрочитанного.
+- Цель `netstandard1.1` и Newtonsoft.Json 10.0.3 для совместимости с Windows Phone 8.1. Для зависимости сохраняется предупреждение `NU1903`. Библиотека ограничивает глубину разбора JSON.
+
+[Справочник по маршрутам](docs/reference/api-coverage.md)
 
 ---
 
@@ -46,12 +44,12 @@ dotnet add package OpenVkNetApi
 using OpenVkNetApi;
 
 // Инициализация API клиента для нужного инстанса OpenVK
-var api = new OpenVkApi("https://api.openvk.org");
+var api = new OpenVkApi("https://openvk.example");
 
 // Авторизация по логину и паролю
 var authInfo = await api.AuthorizeAsync("your_username", "your_password");
 
-Console.WriteLine($"Авторизация успешна! Токен доступа: {api.AccessToken}");
+Console.WriteLine($"ID пользователя: {authInfo.UserId}");
 ```
 
 ### 2. Простой вызов API (Отправка сообщения)
@@ -79,7 +77,7 @@ using System.Threading;
 using OpenVkNetApi.Services;
 
 // Инициализация сервиса (использует оптимизированный HttpClient для фонового опроса)
-using var longPoll = api.LongPoll;
+var longPoll = api.LongPoll;
 
 // Подписка на события
 longPoll.OnMessageNew += (sender, e) =>
@@ -100,7 +98,17 @@ longPoll.OnError += (sender, e) =>
 // Запуск прослушивания (Асинхронный цикл)
 var cts = new CancellationTokenSource();
 Console.WriteLine("Слушаем события... Нажмите Ctrl+C для выхода.");
-await longPoll.StartAsync(cts.Token);
+Console.CancelKeyPress += (sender, args) =>
+{
+    args.Cancel = true;
+    cts.Cancel();
+};
+
+using (longPoll)
+using (cts)
+{
+    await longPoll.StartAsync(cts.Token);
+}
 ```
 
 ---

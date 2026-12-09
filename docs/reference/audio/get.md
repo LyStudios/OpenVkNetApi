@@ -30,13 +30,21 @@ var audioList = await api.Audio.GetAsync(parameters);
 
 Принимает объект `AudioGetParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **OwnerId** <br> `int` | Идентификатор владельца аудиозаписей. Для сообщества укажите отрицательное значение. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **AlbumId** <br> `int?` | Идентификатор альбома, из которого нужно получить аудиозаписи. <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
-| **AudioIds** <br> `string` | Идентификаторы конкретных аудиозаписей через запятую. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Offset** <br> `int` | Смещение для выборки подмножества аудиозаписей. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество возвращаемых аудиозаписей. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 50, максимум: 5000</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `OwnerId` | `int` | `owner_id` | `0` | Идентификатор владельца аудиозаписей. Для сообщества укажите отрицательное значение. |
+| `AlbumId` | `int` | `album_id` | `0` | — |
+| `AudioIds` | `string` | `audio_ids` | `""` | Идентификаторы конкретных аудиозаписей через запятую. |
+| `NeedUser` | `bool` | `need_user` | `true` | — |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки подмножества аудиозаписей. |
+| `Count` | `int` | `count` | `100` | Количество возвращаемых аудиозаписей. |
+| `UploadedOnly` | `bool` | `uploaded_only` | `false` | — |
+| `NeedSeed` | `bool` | `need_seed` | `false` | — |
+| `ShuffleSeed` | `string` | `shuffle_seed` | `null` | — |
+| `Shuffle` | `bool` | `shuffle` | `false` | — |
+| `Hash` | `string` | `hash` | `null` | — |
+
+[Исходник `AudioGetParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Audio/AudioGetParams.cs)
 
 </div>
 

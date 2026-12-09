@@ -23,10 +23,10 @@ var fetchResult = await api.Notifications.FetchAsync(lastId: "0", ct: cts.Token)
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **lastId** <br> `string` | Идентификатор последнего обработанного уведомления. <br> <span style="color: var(--vp-c-text-3)">строка, по умолчанию: "0"</span> |
-| **ct** <br> `CancellationToken` | Токен отмены для асинхронной операции. <br> <span style="color: var(--vp-c-text-3)">необязательный параметр</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `lastId` | `string` | `"0"` | Идентификатор последнего обработанного уведомления. |
+| `ct` | `CancellationToken` | `default` | Токен отмены для асинхронной операции. |
 
 </div>
 

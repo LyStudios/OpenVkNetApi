@@ -7,9 +7,9 @@
 # Вызов метода
 
 ```csharp
-List<int> processed = await api.Messages.MarkAsImportantAsync(
-    messageIds: new[] { 101, 102 },
-    important: 1
+var processed = await api.Messages.MarkAsImportantAsync(
+    messageIds: new long[] { 101, 102 },
+    important: true
 );
 ```
 
@@ -19,10 +19,18 @@ List<int> processed = await api.Messages.MarkAsImportantAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **messageIds** <br> `IEnumerable<int>` | Список идентификаторов сообщений. <br> <span style="color: var(--vp-c-text-3)">список целых чисел, обязательный параметр</span> |
-| **important** <br> `int` | `1` — пометить как важные, `0` — снять пометку (по умолчанию 1). <br> <span style="color: var(--vp-c-text-3)">целое число</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `messageIds` | `IEnumerable<long>` | явное значение | — |
+| `important` | `bool` | `true`, явное значение | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
+| `cmids` | `string` | явное значение | — |
+| `conversationMessageIds` | `string` | явное значение | — |
+| `peerId` | `long?` | явное значение | — |
+| `groupId` | `long?` | явное значение | — |
+| `userId` | `long?` | явное значение | — |
+| `chatId` | `long?` | явное значение | — |
+| `domain` | `string` | явное значение | — |
 
 </div>
 

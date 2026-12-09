@@ -30,14 +30,17 @@ var albumsCollection = await api.Photos.GetAlbumsAsync(parameters);
 
 Принимает объект `PhotosGetAlbumsParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **OwnerId** <br> `int?` | Идентификатор владельца альбомов. Для сообщества укажите отрицательное значение. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: текущий пользователь</span> |
-| **AlbumIds** <br> `string` | Идентификаторы конкретных альбомов через запятую. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **NeedCovers** <br> `bool` | Возвращать ли обложки для альбомов. <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
-| **PhotoSizes** <br> `bool` | Возвращать ли доступные размеры обложки. <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
-| **Offset** <br> `int` | Смещение выборки. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Максимальное количество альбомов. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `OwnerId` | `int?` | `owner_id` | `null` | Идентификатор владельца альбомов. Для сообщества укажите отрицательное значение. |
+| `AlbumIds` | `string` | `album_ids` | `""` | Идентификаторы конкретных альбомов через запятую. |
+| `Offset` | `int` | `offset` | `0` | Смещение выборки. |
+| `Count` | `int` | `count` | `100` | Максимальное количество альбомов. |
+| `NeedSystem` | `bool` | `need_system` | `true` | — |
+| `NeedCovers` | `bool` | `need_covers` | `true` | Возвращать ли обложки для альбомов. |
+| `PhotoSizes` | `bool` | `photo_sizes` | `false` | Возвращать ли доступные размеры обложки. |
+
+[Исходник `PhotosGetAlbumsParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Photos/PhotosGetAlbumsParams.cs)
 
 </div>
 

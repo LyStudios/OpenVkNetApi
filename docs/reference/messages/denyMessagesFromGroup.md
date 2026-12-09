@@ -18,9 +18,10 @@ int result = await api.Messages.DenyMessagesFromGroupAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **groupId** <br> `long` | Идентификатор сообщества. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `groupId` | `long` | явное значение | Идентификатор сообщества. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

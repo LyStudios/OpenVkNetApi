@@ -11,7 +11,7 @@
 # Вызов метода
 
 ```csharp
-List<int> recents = await api.Store.GetRecentStickersAsync();
+var recents = await api.Store.GetRecentStickersAsync();
 ```
 
 </div>

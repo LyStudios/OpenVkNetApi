@@ -15,7 +15,7 @@ using OpenVkNetApi.Models.RequestParameters.Docs;
 
 var parameters = new DocsSearchParams
 {
-    Query = "дипломная работа",
+    Q = "дипломная работа",
     Count = 10,
     Offset = 0
 };
@@ -31,11 +31,18 @@ var docsCollection = await api.Docs.SearchAsync(parameters);
 
 Принимает объект `DocsSearchParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Query** <br> `string` | Поисковый запрос (ключевые слова для поиска). <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **Count** <br> `int` | Количество документов, которое необходимо вернуть. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 1000</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества документов. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Q` | `string` | `q` | `""` | Поисковый запрос (ключевые слова для поиска). |
+| `SearchOwn` | `bool` | `search_own` | `false` | — |
+| `Order` | `int` | `order` | `-1` | — |
+| `Count` | `int` | `count` | `30` | Количество документов, которое необходимо вернуть. |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества документов. |
+| `ReturnTags` | `bool` | `return_tags` | `false` | — |
+| `Type` | `int` | `type` | `0` | — |
+| `Tags` | `string` | `tags` | `null` | — |
+
+[Исходник `DocsSearchParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Docs/DocsSearchParams.cs)
 
 </div>
 

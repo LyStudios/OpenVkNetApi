@@ -15,14 +15,12 @@ A fully asynchronous C#/.NET library for interacting with the **OpenVK API**. Bu
 
 ## Features
 
-- **Native OpenVK Client:** Operates using native OpenVK API version `5.9999`, correctly handling native flat error responses, OAuth/2FA flows, and OpenVK-exclusive features.
-- **Fully Asynchronous:** All network requests and disk operations are async-first with full `CancellationToken` support across all methods.
-- **Strongly Typed:** Complete mapping of OpenVK models (Profiles, Groups, Messages, Audio, Video, Wall, Attachments, etc.) to C# classes.
-- **Robust Long Poll Service:** High-performance background listening of server events, including:
-  - New message events.
-  - Real-time typing indicators (`User is typing...`) in private dialogues.
-  - Automatic URL scheme resolution, session key refreshing, and exponential retry backoff.
-- **Ultra Portable:** Built on `.NET Standard 1.1` with minimal dependencies (`Newtonsoft.Json`), ensuring compatibility with modern .NET (Core/5/6/7/8/9), legacy .NET Framework, Xamarin, Unity, and retro platforms like Windows Phone 8.1 / Windows 10 Mobile.
+- Native OpenVK API version `5.9999` with typed methods for users, groups, messages, media and other API sections.
+- Password authentication, two-factor challenges, existing access tokens and optional Bearer authentication.
+- Long Poll events for messages, typing, chat activity and unread counts.
+- `netstandard1.1` target with Newtonsoft.Json 10.0.3 for Windows Phone 8.1 compatibility. The dependency still reports `NU1903`. The library limits the depth of its JSON parsing.
+
+[API coverage and method index](docs/reference/api-coverage.md)
 
 ---
 
@@ -46,12 +44,12 @@ Or search for `OpenVkNetApi` in the Visual Studio NuGet Package Manager.
 using OpenVkNetApi;
 
 // Create the API client for your target OpenVK instance
-var api = new OpenVkApi("https://api.openvk.org");
+var api = new OpenVkApi("https://openvk.example");
 
 // Authorize with username and password
 var authInfo = await api.AuthorizeAsync("your_username", "your_password");
 
-Console.WriteLine($"Authorized successfully! Access Token: {api.AccessToken}");
+Console.WriteLine($"User ID: {authInfo.UserId}");
 ```
 
 ### 2. Basic API Call (Send a Message)
@@ -79,7 +77,7 @@ using System.Threading;
 using OpenVkNetApi.Services;
 
 // Initialize the service (uses internal HTTP client optimized for background polling)
-using var longPoll = api.LongPoll;
+var longPoll = api.LongPoll;
 
 // Subscribe to events
 longPoll.OnMessageNew += (sender, e) =>
@@ -100,7 +98,17 @@ longPoll.OnError += (sender, e) =>
 // Start listening (Async Loop)
 var cts = new CancellationTokenSource();
 Console.WriteLine("Listening for events... Press Ctrl+C to stop.");
-await longPoll.StartAsync(cts.Token);
+Console.CancelKeyPress += (sender, args) =>
+{
+    args.Cancel = true;
+    cts.Cancel();
+};
+
+using (longPoll)
+using (cts)
+{
+    await longPoll.StartAsync(cts.Token);
+}
 ```
 
 ---

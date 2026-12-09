@@ -11,7 +11,7 @@
 # Вызов метода
 
 ```csharp
-List<int> favorites = await api.Store.GetFavoriteStickersAsync();
+var favorites = await api.Store.GetFavoriteStickersAsync();
 ```
 
 </div>

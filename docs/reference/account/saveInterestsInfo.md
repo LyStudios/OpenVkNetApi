@@ -15,8 +15,8 @@ using OpenVkNetApi.Models.RequestParameters.Account;
 
 var parameters = new SaveInterestsInfoParams
 {
-    Music = "Рок, Электроника",
-    Games = "RPG, Стратегии",
+    FavMusic = "Рок, Электроника",
+    FavGames = "RPG, Стратегии",
     About = "Разработчик на C#"
 };
 
@@ -31,17 +31,18 @@ var result = await api.Account.SaveInterestsInfoAsync(parameters);
 
 Принимает объект `SaveInterestsInfoParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Activities** <br> `string` | Деятельность пользователя. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Interests** <br> `string` | Интересы пользователя. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Music** <br> `string` | Любимая музыка. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Movies** <br> `string` | Любимые фильмы. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Tv** <br> `string` | Любимые телепередачи. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Books** <br> `string` | Любимые книги. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Games** <br> `string` | Любимые игры. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Quotes** <br> `string` | Любимые цитаты. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **About** <br> `string` | Информация «О себе». <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Interests` | `string` | `interests` | `null` | Интересы пользователя. |
+| `FavMusic` | `string` | `fav_music` | `null` | Любимая музыка. |
+| `FavFilms` | `string` | `fav_films` | `null` | — |
+| `FavShows` | `string` | `fav_shows` | `null` | — |
+| `FavBooks` | `string` | `fav_books` | `null` | — |
+| `FavQuote` | `string` | `fav_quote` | `null` | — |
+| `FavGames` | `string` | `fav_games` | `null` | Любимые игры. |
+| `About` | `string` | `about` | `null` | Информация «О себе». |
+
+[Исходник `SaveInterestsInfoParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Account/SaveInterestsInfoParams.cs)
 
 </div>
 

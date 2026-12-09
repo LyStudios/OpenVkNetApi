@@ -7,6 +7,8 @@
 ## Вызов метода
 
 ```csharp
+using Newtonsoft.Json.Linq;
+
 var result = await api.Execute.ProcedureAsync<JToken>("getNewsfeedSmart", new { count = 20 });
 ```
 
@@ -16,10 +18,11 @@ var result = await api.Execute.ProcedureAsync<JToken>("getNewsfeedSmart", new { 
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **procedureName** <br> `string` | **Обязательный.** Имя хранимой процедуры (без расширения `.vks`). |
-| **parameters** <br> `object` | Необязательный. Объект параметров или словарь с аргументами для процедуры. |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `procedureName` | `string` | явное значение | — |
+| `parameters` | `object` | `null` | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

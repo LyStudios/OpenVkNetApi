@@ -32,12 +32,14 @@ Console.WriteLine($"Поставил лайк: {info.Liked}");
 
 Принимает объект `LikesIsLikedParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Type** <br> `string` | Тип объекта (например, `post`, `comment`, `photo`). <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **OwnerId** <br> `int` | Идентификатор владельца объекта. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **ItemId** <br> `int` | Уникальный идентификатор объекта. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **UserId** <br> `int?` | Идентификатор пользователя, наличие лайка которого нужно проверить. Если не указан, проверяется текущий пользователь. <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `UserId` | `int` | `user_id` | `0` | — |
+| `Type` | `string` | `type` | `null` | Тип объекта (например, `post`, `comment`, `photo`). |
+| `OwnerId` | `int` | `owner_id` | `0` | Идентификатор владельца объекта. |
+| `ItemId` | `int` | `item_id` | `0` | Уникальный идентификатор объекта. |
+
+[Исходник `LikesIsLikedParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Likes/LikesIsLikedParams.cs)
 
 </div>
 

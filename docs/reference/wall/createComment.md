@@ -31,16 +31,17 @@ var commentResult = await api.Wall.CreateCommentAsync(parameters);
 
 Принимает объект `WallCreateCommentParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **OwnerId** <br> `int?` | Идентификатор владельца стены. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: текущий пользователь</span> |
-| **PostId** <br> `int` | Идентификатор записи на стене. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **FromGroup** <br> `int?` | Идентификатор сообщества, от имени которого публикуется комментарий. <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
-| **Message** <br> `string` | Текст комментария. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр (если нет вложений)</span> |
-| **ReplyToComment** <br> `int?` | Идентификатор комментария, на который создается ответ. <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
-| **Attachments** <br> `string` | Список вложений в формате `typeowner_id_media_id`. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **StickerId** <br> `int?` | Идентификатор стикера. <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
-| **Guid** <br> `string` | Уникальный GUID для предотвращения дублирования комментариев. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `OwnerId` | `int` | `owner_id` | `0` | — |
+| `PostId` | `int` | `post_id` | `0` | Идентификатор записи на стене. |
+| `Message` | `string` | `message` | `""` | Текст комментария. |
+| `FromGroup` | `bool` | `from_group` | `false` | — |
+| `Attachments` | `string` | `attachments` | `""` | Список вложений в формате `typeowner_id_media_id`. |
+| `ReplyToComment` | `int?` | `reply_to_comment` | `null` | Идентификатор комментария, на который создается ответ. |
+| `StickerId` | `int?` | `sticker_id` | `null` | Идентификатор стикера. |
+
+[Исходник `WallCreateCommentParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Wall/WallCreateCommentParams.cs)
 
 </div>
 

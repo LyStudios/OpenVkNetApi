@@ -31,11 +31,16 @@ var usersList = await api.Users.GetAsync(parameters);
 
 Принимает объект `UsersGetParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **UserIds** <br> `string` | Идентификаторы пользователей, разделенные запятыми. <br> <span style="color: var(--vp-c-text-3)">строка, по умолчанию: текущий авторизованный пользователь</span> |
-| **Fields** <br> `UserFields` | Битовые флаги запрашиваемых дополнительных полей профиля. <br> <span style="color: var(--vp-c-text-3)">перечисление флагов, по умолчанию: UserFields.None</span> |
-| **NameCase** <br> `string` | Падеж для склонения имени и фамилии пользователя (например, `nom`, `gen`, `dat`). <br> <span style="color: var(--vp-c-text-3)">строка, по умолчанию: "nom"</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `UserIds` | `string` | `user_ids` | `"0"` | Идентификаторы пользователей, разделенные запятыми. |
+| `Fields` | `UserFields` | `fields` | `UserFields.None` | Битовые флаги запрашиваемых дополнительных полей профиля. |
+| `Offset` | `int` | `offset` | `0` | — |
+| `Count` | `int` | `count` | `100` | — |
+| `AuthUser` | `string` | `authuser` | `null` | — |
+| `NameCase` | `string` | `name_case` | `null` | Падеж для склонения имени и фамилии пользователя (например, `nom`, `gen`, `dat`). |
+
+[Исходник `UsersGetParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Users/UsersGetParams.cs)
 
 </div>
 

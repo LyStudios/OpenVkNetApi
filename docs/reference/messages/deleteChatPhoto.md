@@ -7,7 +7,7 @@
 # Вызов метода
 
 ```csharp
-ChatPhotoResult result = await api.Messages.DeleteChatPhotoAsync(
+var result = await api.Messages.DeleteChatPhotoAsync(
     chatId: 1
 );
 ```
@@ -18,9 +18,10 @@ ChatPhotoResult result = await api.Messages.DeleteChatPhotoAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **chatId** <br> `long` | Идентификатор беседы. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `chatId` | `long` | явное значение | Идентификатор беседы. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

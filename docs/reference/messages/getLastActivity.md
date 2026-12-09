@@ -7,7 +7,7 @@
 # Вызов метода
 
 ```csharp
-UserLastActivity activity = await api.Messages.GetLastActivityAsync(
+var activity = await api.Messages.GetLastActivityAsync(
     userId: 1
 );
 ```
@@ -18,9 +18,10 @@ UserLastActivity activity = await api.Messages.GetLastActivityAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **userId** <br> `long` | Идентификатор пользователя. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `userId` | `long` | явное значение | Идентификатор пользователя. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

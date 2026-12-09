@@ -8,6 +8,7 @@
 
 ```csharp
 long chatId = await api.Messages.JoinChatByTopicAsync(
+    groupId: 1,
     topicId: 42
 );
 ```
@@ -18,9 +19,11 @@ long chatId = await api.Messages.JoinChatByTopicAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **topicId** <br> `long` | Идентификатор темы обсуждения. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `groupId` | `long` | явное значение | — |
+| `topicId` | `long` | явное значение | Идентификатор темы обсуждения. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

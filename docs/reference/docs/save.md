@@ -31,11 +31,14 @@ int savedDocId = await api.Docs.SaveAsync(parameters);
 
 Принимает объект `DocsSaveParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **File** <br> `string` | Строка, полученная в результате загрузки файла на сервер. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **Title** <br> `string` | Название (заголовок) документа. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Tags** <br> `string` | Теги для поиска документа, разделенные запятыми. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `File` | `string` | `file` | `null` | Строка, полученная в результате загрузки файла на сервер. |
+| `Title` | `string` | `title` | `null` | Название (заголовок) документа. |
+| `Tags` | `string` | `tags` | `null` | Теги для поиска документа, разделенные запятыми. |
+| `ReturnTags` | `bool?` | `return_tags` | `false` | — |
+
+[Исходник `DocsSaveParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Docs/DocsSaveParams.cs)
 
 </div>
 

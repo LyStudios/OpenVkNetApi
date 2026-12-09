@@ -30,11 +30,14 @@ var playlists = await api.Audio.GetPlaylistsAsync(parameters);
 
 Принимает объект `AudioGetAlbumsParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **OwnerId** <br> `int` | Идентификатор владельца плейлистов. Для сообщества укажите отрицательное значение. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **Offset** <br> `int` | Смещение для выборки. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **Count** <br> `int` | Количество плейлистов, которое необходимо получить. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 50, максимум: 100</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `OwnerId` | `int` | `owner_id` | `0` | Идентификатор владельца плейлистов. Для сообщества укажите отрицательное значение. |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки. |
+| `Count` | `int` | `count` | `50` | Количество плейлистов, которое необходимо получить. |
+| `DropPrivate` | `bool` | `drop_private` | `true` | — |
+
+[Исходник `AudioGetAlbumsParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Audio/AudioGetAlbumsParams.cs)
 
 </div>
 

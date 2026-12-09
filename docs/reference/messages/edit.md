@@ -31,12 +31,19 @@ int result = await api.Messages.EditAsync(parameters);
 
 Принимает объект `MessagesEditParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **PeerId** <br> `long` | Идентификатор диалога/собеседника. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **MessageId** <br> `long` | Идентификатор редактируемого сообщения. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **Message** <br> `string` | Новый текст сообщения. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр (если не переданы новые вложения)</span> |
-| **Attachment** <br> `string` | Новый список медиавложений, разделенных запятыми. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `MessageId` | `long` | `message_id` | `0` | Идентификатор редактируемого сообщения. |
+| `ConversationMessageId` | `long?` | `conversation_message_id` | `null` | — |
+| `Message` | `string` | `message` | `""` | Новый текст сообщения. |
+| `Attachment` | `string` | `attachment` | `""` | Новый список медиавложений, разделенных запятыми. |
+| `PeerId` | `long` | `peer_id` | `0` | Идентификатор диалога/собеседника. |
+| `KeepForwardMessages` | `bool?` | `keep_forward_messages` | `null` | — |
+| `GroupId` | `long?` | `group_id` | `null` | — |
+| `Domain` | `string` | `domain` | `null` | — |
+| `UserId` | `long?` | `user_id` | `null` | — |
+
+[Исходник `MessagesEditParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Messages/MessagesEditParams.cs)
 
 </div>
 

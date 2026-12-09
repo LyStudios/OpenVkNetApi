@@ -7,8 +7,10 @@
 # Вызов метода
 
 ```csharp
-ChatPhotoResult result = await api.Messages.SetChatPhotoAsync(
-    file: "{\"response\":\"...\"}"
+var result = await api.Messages.SetChatPhotoAsync(
+    chatId: 1,
+    file: "uploaded_file",
+    hash: "upload_hash"
 );
 ```
 
@@ -18,9 +20,12 @@ ChatPhotoResult result = await api.Messages.SetChatPhotoAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **file** <br> `string` | Ответ сервера загрузки фотографий в формате JSON. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `chatId` | `long` | явное значение | — |
+| `file` | `string` | явное значение | Ответ сервера загрузки фотографий в формате JSON. |
+| `hash` | `string` | явное значение | — |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

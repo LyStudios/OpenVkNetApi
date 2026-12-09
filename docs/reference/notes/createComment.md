@@ -30,13 +30,14 @@ int commentId = await api.Notes.CreateCommentAsync(parameters);
 
 Принимает объект `NotesCreateCommentParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **NoteId** <br> `int` | Идентификатор заметки. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **OwnerId** <br> `int?` | Идентификатор владельца заметки. <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
-| **ReplyTo** <br> `int?` | Идентификатор пользователя, в ответ на чей комментарий пишется текущий. <br> <span style="color: var(--vp-c-text-3)">целое число, необязательный параметр</span> |
-| **Message** <br> `string` | Текст комментария. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **Guid** <br> `string` | Уникальный идентификатор для предотвращения повторной отправки. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `NoteId` | `int` | `note_id` | `0` | Идентификатор заметки. |
+| `OwnerId` | `int` | `owner_id` | `0` | — |
+| `Message` | `string` | `message` | `null` | Текст комментария. |
+| `Attachments` | `string` | `attachments` | `""` | — |
+
+[Исходник `NotesCreateCommentParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Notes/NotesCreateCommentParams.cs)
 
 </div>
 

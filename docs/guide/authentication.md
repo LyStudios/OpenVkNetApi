@@ -25,7 +25,7 @@ class Program
 {
     static async Task Main(string[] args)
     {
-        var api = new OpenVkApi("https://api.openvk.org");
+        var api = new OpenVkApi("https://openvk.example");
 
         try
         {
@@ -33,7 +33,6 @@ class Program
             var authInfo = await api.AuthorizeAsync("ваш_логин", "ваш_пароль");
             
             Console.WriteLine("Успешный вход!");
-            Console.WriteLine($"Ваш токен: {api.AccessToken}");
             Console.WriteLine($"ID пользователя: {authInfo.UserId}");
         }
         catch (Exception ex)
@@ -55,11 +54,11 @@ class Program
 ```csharp
 using OpenVkNetApi;
 
-var api = new OpenVkApi("https://api.openvk.org");
+var api = new OpenVkApi("https://openvk.example");
 api.SetAccessToken("ваш_сохраненный_токен");
 
 // Теперь можно сразу делать защищенные запросы
-var myProfile = await api.Users.GetAsync();
+var myProfile = await api.Account.GetAsync();
 ```
 
 </div>
@@ -82,3 +81,11 @@ Console.WriteLine($"Требуемый сценарий: {validation.FlowName}")
 ```
 
 </div>
+
+## Ошибки входа и параметры клиента
+
+При ошибке входа `AuthorizeAsync` выбрасывает `OpenVkNetApi.Utils.OvkApiException`. Если `OAuthError` равен `need_validation`, используйте `ValidationType` и `ValidationSid`, когда сервер их прислал. После получения кода повторите вход с `twoFactorCode`.
+
+`AuthorizeWithOptionsAsync` принимает `TokenLoginOptions`. В нём можно передать `ClientId`, `ClientName`, `TwoFactorCode` и разрешить повторное использование токена через `AcceptsStale`. Доступность зависит от конфигурации сервера.
+
+По умолчанию токен передаётся параметром `access_token`. Для инстансов с поддержкой заголовка `Authorization: Bearer` можно установить `api.UseBearerAuthentication = true`. `SetBaseUrl` сбрасывает сохранённый токен при смене адреса и останавливает Long Poll. После смены адреса авторизуйтесь на новом инстансе.

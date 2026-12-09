@@ -43,10 +43,10 @@ class Program
 {
     static async Task Main(string[] args)
     {
-        var api = new OpenVkApi("https://openvk.su");
+        var api = new OpenVkApi("https://openvk.example");
         await api.AuthorizeAsync("логин", "пароль");
 
-        using var longPoll = api.LongPoll;
+        var longPoll = api.LongPoll;
 
         // Новые сообщения
         longPoll.OnMessageNew += (sender, e) =>
@@ -88,7 +88,7 @@ class Program
         // Изменение счетчика непрочитанных
         longPoll.OnUnreadCountChanged += (sender, e) =>
         {
-            Console.WriteLine($"[Непрочитано] Диалогов: {e.Count}");
+            Console.WriteLine($"[Непрочитано] Диалогов: {e.UnreadCount}");
         };
 
         // Ошибки
@@ -106,13 +106,10 @@ class Program
 
         Console.WriteLine("Служба Long Poll запущена. Нажмите Ctrl+C для выхода...");
 
-        try
+        using (longPoll)
+        using (cts)
         {
             await longPoll.StartAsync(cts.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            Console.WriteLine("Прослушивание остановлено.");
         }
     }
 }
@@ -127,3 +124,9 @@ class Program
 Сервер OpenVK периодически аннулирует сессионные ключи Long Poll или сбрасывает историю событий (возвращая код `failed` 2 или 3). Служба `LongPollService` обрабатывает эти ситуации автоматически: она отправляет запрос на обновление параметров к основному API OpenVK (`RefreshServerAsync`) и плавно возобновляет работу, поэтому вам не нужно перезапускать службу вручную при сбое сессии.
 
 </div>
+
+## Остановка и обработчики
+
+`StartAsync` завершается после остановки цикла. Передайте токен отмены или вызовите `Stop()`, затем дождитесь завершения `StartAsync`, прежде чем снова запускать тот же экземпляр. После `Dispose()` создайте новую службу. У `OpenVkApi.LongPoll` собственный HTTP-клиент. Если передать `HttpClient` в конструктор `LongPollService`, его освобождает вызывающий код.
+
+Подписчики вызываются в цикле опроса. Для обновления интерфейса используйте диспетчер UI. Исключение подписчика передаётся в `OnError`, после чего цикл вызывает остальные обработчики. При сбоях опроса интервал повторов увеличивается ступенчато.

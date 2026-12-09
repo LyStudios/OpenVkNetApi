@@ -16,7 +16,7 @@ using OpenVkNetApi.Models.Enums;
 var pollData = await api.Polls.GetByIdAsync(
     pollId: 45,
     extended: true,
-    fields: UserFields.FirstName | UserFields.LastName
+    fields: UserFields.Photo50 | UserFields.Domain
 );
 ```
 
@@ -26,11 +26,12 @@ var pollData = await api.Polls.GetByIdAsync(
 
 # Параметры
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **pollId** <br> `int` | Идентификатор опроса. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **extended** <br> `bool` | Возвращать ли дополнительную информацию о проголосовавших. <br> <span style="color: var(--vp-c-text-3)">логическое значение, по умолчанию: false</span> |
-| **fields** <br> `UserFields` | Дополнительные поля профилей пользователей, если `extended` установлен в `true`. <br> <span style="color: var(--vp-c-text-3)">перечисление флагов, по умолчанию: UserFields.None</span> |
+| Параметр C# | Тип C# | Значение по умолчанию в клиенте | Описание |
+| --- | --- | --- | --- |
+| `pollId` | `int` | явное значение | Идентификатор опроса. |
+| `extended` | `bool` | `false` | Возвращать ли дополнительную информацию о проголосовавших. |
+| `fields` | `UserFields` | `UserFields.None` | Дополнительные поля профилей пользователей, если `extended` установлен в `true`. |
+| `ct` | `CancellationToken` | `default` | Отмена операции. |
 
 </div>
 

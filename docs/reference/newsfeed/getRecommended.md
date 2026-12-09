@@ -29,12 +29,21 @@ var recommendedNews = await api.Newsfeed.GetRecommendedAsync(parameters);
 
 Принимает объект `NewsfeedGetGlobalParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **Filter** <br> `string` | Список типов источников новостей, разделенных запятыми. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
-| **Count** <br> `int` | Количество записей, которое необходимо получить. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 20, максимум: 100</span> |
-| **Offset** <br> `int` | Смещение для выборки определенного подмножества записей. <br> <span style="color: var(--vp-c-text-3)">целое число, по умолчанию: 0</span> |
-| **StartFrom** <br> `string` | Идентификатор для получения следующей страницы результатов. <br> <span style="color: var(--vp-c-text-3)">строка, необязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `Fields` | `UserFields` | `fields` | `UserFields.None` | — |
+| `StartFrom` | `string` | `start_from` | `"0"` | Идентификатор для получения следующей страницы результатов. |
+| `StartTime` | `int` | `start_time` | `0` | — |
+| `EndTime` | `int` | `end_time` | `0` | — |
+| `Offset` | `int` | `offset` | `0` | Смещение для выборки определенного подмножества записей. |
+| `Count` | `int` | `count` | `30` | Количество записей, которое необходимо получить. |
+| `Extended` | `bool` | `extended` | `false` | — |
+| `Rss` | `bool` | `rss` | `false` | — |
+| `ReturnBanned` | `bool` | `return_banned` | `false` | — |
+| `WithAlienWallPosts` | `bool` | `with_alien_wall_posts` | `false` | — |
+| `ReturnNsfw` | `bool?` | `return_nsfw` | `null` | — |
+
+[Исходник `NewsfeedGetGlobalParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Newsfeed/NewsfeedGetGlobalParams.cs)
 
 </div>
 
@@ -45,3 +54,5 @@ var recommendedNews = await api.Newsfeed.GetRecommendedAsync(parameters);
 Возвращает объект [NewsfeedCollection](/reference/models/newsfeed/newsfeed-collection), содержащий список объектов [Post](/reference/models/wall/post).
 
 </div>
+
+Для RSS используйте `Newsfeed.GetRecommendedRssAsync`. Передавайте параметры запроса через `NewsfeedGetGlobalParams`.

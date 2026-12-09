@@ -31,11 +31,17 @@ int result = await api.Notes.EditAsync(parameters);
 
 Принимает объект `NotesEditParams` со следующими свойствами:
 
-| Параметр / Тип | Описание |
-| :--- | :--- |
-| **NoteId** <br> `int` | Идентификатор заметки. <br> <span style="color: var(--vp-c-text-3)">целое число, обязательный параметр</span> |
-| **Title** <br> `string` | Новый заголовок заметки. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
-| **Text** <br> `string` | Новый текст заметки. <br> <span style="color: var(--vp-c-text-3)">строка, обязательный параметр</span> |
+| Свойство C# | Тип C# | Параметр OpenVK | Начальное значение в клиенте | Описание |
+| --- | --- | --- | --- | --- |
+| `NoteId` | `int` | `note_id` | `0` | Идентификатор заметки. |
+| `Title` | `string` | `title` | `""` | Новый заголовок заметки. |
+| `Text` | `string` | `text` | `""` | Новый текст заметки. |
+| `Privacy` | `bool` | `privacy` | `false` | — |
+| `CommentPrivacy` | `bool` | `comment_privacy` | `false` | — |
+| `PrivacyView` | `string` | `privacy_view` | `""` | — |
+| `PrivacyComment` | `string` | `privacy_comment` | `""` | — |
+
+[Исходник `NotesEditParams`](https://github.com/LyStudios/OpenVkNetApi/blob/master/Models/RequestParameters/Notes/NotesEditParams.cs)
 
 </div>
 
